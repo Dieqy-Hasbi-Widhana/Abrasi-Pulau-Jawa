@@ -3,16 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Rekam Jejak &amp; Atlas Abrasi Pesisir Pulau Jawa (1995–2025)</title>
+  <title>Peta &amp; Analisis Abrasi Pantai Pulau Jawa (1995–2025)</title>
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
 
-  <!-- Google Fonts: Newsreader (Editorial Serif), Inter & JetBrains Mono -->
+  <!-- Google Fonts: Inter & JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,700;1,6..72,400&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
     rel="stylesheet"
   />
 
@@ -31,12 +31,12 @@
 
   <style>
     :root {
-      --bg-canvas: #070c15;
-      --bg-panel: #0f1726;
-      --bg-card: #152033;
-      --border-line: rgba(148, 163, 184, 0.16);
-      --text-main: #f1f5f9;
-      --text-muted: #94a3b8;
+      --bg-page: #070d18;
+      --bg-panel: #0e1726;
+      --bg-surface: #142034;
+      --border-subtle: rgba(148, 163, 184, 0.16);
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
     }
 
     * {
@@ -49,28 +49,24 @@
 
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      background-color: var(--bg-canvas);
-      color: var(--text-main);
+      background-color: var(--bg-page);
+      color: var(--text-primary);
       margin: 0;
       padding: 0;
       overflow-x: hidden;
-    }
-
-    .font-editorial {
-      font-family: 'Newsreader', Georgia, serif;
     }
 
     .mono {
       font-family: 'JetBrains Mono', monospace;
     }
 
-    /* Custom Scrollbar */
+    /* Scrollbar halus */
     ::-webkit-scrollbar {
       width: 7px;
       height: 7px;
     }
     ::-webkit-scrollbar-track {
-      background: rgba(15, 23, 42, 0.75);
+      background: rgba(15, 23, 42, 0.7);
     }
     ::-webkit-scrollbar-thumb {
       background: rgba(100, 116, 139, 0.45);
@@ -80,25 +76,26 @@
       background: rgba(148, 163, 184, 0.7);
     }
 
-    #javaEarthMap {
+    #javaCoastalMap {
       width: 100%;
-      height: 450px;
+      height: 460px;
       z-index: 10;
       border-radius: 14px;
     }
 
     @media (min-width: 1024px) {
-      #javaEarthMap {
-        height: 555px;
+      #javaCoastalMap {
+        height: 540px;
       }
     }
 
+    /* Styling Leaflet Popup & Kontrol */
     .leaflet-popup-content-wrapper {
       background-color: #0b1322;
       color: #f8fafc;
       border: 1px solid rgba(148, 163, 184, 0.28);
       border-radius: 12px;
-      box-shadow: 0 22px 40px -12px rgba(0, 0, 0, 0.75);
+      box-shadow: 0 20px 35px -10px rgba(0, 0, 0, 0.75);
     }
 
     .leaflet-popup-tip {
@@ -118,16 +115,6 @@
       background-color: #1e293b !important;
     }
 
-    .live-dot {
-      animation: pulseDot 2.1s infinite;
-    }
-
-    @keyframes pulseDot {
-      0%, 100% { transform: scale(0.95); opacity: 0.9; }
-      50% { transform: scale(1.25); opacity: 0.35; }
-    }
-
-    /* Sticky left column in comparison matrix on wide screens */
     @media (min-width: 768px) {
       .sticky-col {
         position: sticky;
@@ -139,375 +126,341 @@
 </head>
 <body class="min-h-screen flex flex-col selection:bg-sky-500/30 selection:text-sky-200">
 
-  <!-- Toast / Status Banner (non-blocking) -->
+  <!-- Notifikasi status non-blocking -->
   <div
-    id="statusToast"
+    id="toastBanner"
     role="status"
     aria-live="polite"
     class="fixed bottom-5 right-5 z-50 hidden max-w-sm rounded-xl border border-sky-400/40 bg-slate-900/95 px-4 py-3 text-xs font-medium text-sky-200 shadow-2xl backdrop-blur"
   ></div>
 
-  <!-- Top Editorial Masthead -->
-  <header class="sticky top-0 z-40 border-b border-slate-800/90 bg-slate-950/90 backdrop-blur-md">
-    <div class="max-w-[1480px] mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
-      <div class="space-y-1">
-        <div class="flex flex-wrap items-center gap-2">
-          <span class="inline-flex items-center gap-1.5 rounded-full border border-rose-500/35 bg-rose-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-rose-300">
-            <span class="w-1.5 h-1.5 rounded-full bg-rose-400 live-dot"></span>
-            ATLAS INVESTIGATIF PESISIR JAWA
-          </span>
-          <span class="mono text-[11px] text-slate-400">
-            DERET WAKTU 5 TAHUNAN: 1995 • 2000 • 2005 • 2010 • 2015 • 2020 • 2025
-          </span>
-        </div>
-        <h1 class="font-editorial text-xl sm:text-2xl lg:text-[28px] font-bold tracking-tight text-white leading-tight">
-          Rekam Jejak Abrasi Pantai Pulau Jawa (1995–2025)
+  <!-- Header Ringkas & Kontrol Tahun Per 5 Tahun -->
+  <header class="sticky top-0 z-40 border-b border-slate-800/90 bg-slate-950/95 backdrop-blur-md">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
+      <div>
+        <h1 class="text-lg sm:text-xl lg:text-2xl font-bold tracking-tight text-white">
+          Peta &amp; Analisis Abrasi Pantai Pulau Jawa (1995–2025)
         </h1>
+        <p class="text-xs text-slate-400 mt-0.5">
+          22 titik pesisir Banten hingga Jawa Timur • Pemantauan per 5 tahun (1995–2025) berbasis citra satelit &amp; integrasi Google Earth Pro
+        </p>
       </div>
 
-      <!-- Action Buttons: Copy / Download HTML + Quick Jump -->
+      <!-- Tombol Salin & Unduh HTML -->
       <div class="flex flex-wrap items-center gap-2">
-        <a
-          href="#peta-satelit"
-          class="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-700/80 transition"
-        >
-          Peta Satelit
-        </a>
-        <a
-          href="#matriks-1995-2025"
-          class="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-700/80 transition"
-        >
-          Matriks 1995–2025
-        </a>
-        <a
-          href="#analisis-mendalam"
-          class="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-700/80 transition"
-        >
-          Analisis Penyebab &amp; Dampak
-        </a>
         <button
           type="button"
-          id="btnCopyHtml"
-          class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/40 transition cursor-pointer"
-          title="Salin seluruh kode sumber HTML berkas ini ke clipboard"
+          id="btnCopySource"
+          class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/35 transition cursor-pointer"
         >
           Salin Kode HTML
         </button>
         <button
           type="button"
-          id="btnDownloadHtml"
+          id="btnDownloadSource"
           class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-500 hover:bg-emerald-400 text-slate-950 shadow transition cursor-pointer"
-          title="Unduh berkas HTML mandiri untuk disimpan secara lokal"
         >
           Unduh .HTML
         </button>
       </div>
     </div>
 
-    <!-- 5-Year Timeline Bar (1995 to 2025) -->
-    <div class="border-t border-slate-800/70 bg-slate-900/70">
-      <div class="max-w-[1480px] mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5">
+    <!-- Baris Pilih Tahun Per 5 Tahun + Akumulasi 1995->2025 + Legenda Tingkat Dampak -->
+    <div class="border-t border-slate-800/80 bg-slate-900/80">
+      <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <!-- Kontrol Tahun Per 5 Tahun -->
         <div class="flex flex-wrap items-center gap-1.5">
-          <span class="text-xs font-medium text-slate-400 mr-1">Tahun (Per 5 Tahun):</span>
-          <button type="button" data-year="1995" class="year-pill px-2.5 py-1 rounded-lg text-xs mono font-semibold transition cursor-pointer">1995</button>
-          <button type="button" data-year="2000" class="year-pill px-2.5 py-1 rounded-lg text-xs mono font-semibold transition cursor-pointer">2000</button>
-          <button type="button" data-year="2005" class="year-pill px-2.5 py-1 rounded-lg text-xs mono font-semibold transition cursor-pointer">2005</button>
-          <button type="button" data-year="2010" class="year-pill px-2.5 py-1 rounded-lg text-xs mono font-semibold transition cursor-pointer">2010</button>
-          <button type="button" data-year="2015" class="year-pill px-2.5 py-1 rounded-lg text-xs mono font-semibold transition cursor-pointer">2015</button>
-          <button type="button" data-year="2020" class="year-pill px-2.5 py-1 rounded-lg text-xs mono font-semibold transition cursor-pointer">2020</button>
-          <button type="button" data-year="2025" class="year-pill px-2.5 py-1 rounded-lg text-xs mono font-semibold transition cursor-pointer">2025</button>
+          <span class="text-xs font-medium text-slate-400 mr-1">Tahun:</span>
+          <button type="button" data-year="1995" class="year-btn px-2.5 py-1 rounded-lg text-xs mono font-semibold transition cursor-pointer">1995</button>
+          <button type="button" data-year="2000" class="year-btn px-2.5 py-1 rounded-lg text-xs mono font-semibold transition cursor-pointer">2000</button>
+          <button type="button" data-year="2005" class="year-btn px-2.5 py-1 rounded-lg text-xs mono font-semibold transition cursor-pointer">2005</button>
+          <button type="button" data-year="2010" class="year-btn px-2.5 py-1 rounded-lg text-xs mono font-semibold transition cursor-pointer">2010</button>
+          <button type="button" data-year="2015" class="year-btn px-2.5 py-1 rounded-lg text-xs mono font-semibold transition cursor-pointer">2015</button>
+          <button type="button" data-year="2020" class="year-btn px-2.5 py-1 rounded-lg text-xs mono font-semibold transition cursor-pointer">2020</button>
+          <button type="button" data-year="2025" class="year-btn px-2.5 py-1 rounded-lg text-xs mono font-semibold transition cursor-pointer">2025</button>
           <button
             type="button"
-            id="btnCumulativeDelta"
-            class="ml-1 px-2.5 py-1 rounded-lg text-xs font-semibold border border-amber-500/40 text-amber-300 hover:bg-amber-500/15 transition cursor-pointer"
-            title="Skalakan zona peta berdasarkan akumulasi pertumbuhan abrasi 1995 → 2025"
+            id="btnAccumulationMode"
+            class="ml-1 px-2.5 py-1 rounded-lg text-xs font-semibold border transition cursor-pointer"
           >
-            Akumulasi 1995→2025
+            Akumulasi 1995-&gt;2025
           </button>
         </div>
 
-        <div class="flex items-center gap-3 w-full lg:w-auto lg:min-w-[330px]">
-          <span class="text-xs mono text-slate-400">1995</span>
-          <input
-            id="timelineSlider"
-            type="range"
-            min="0"
-            max="6"
-            step="1"
-            value="6"
-            aria-label="Geser lini masa 1995 sampai 2025 per 5 tahun"
-            class="w-full accent-sky-400 cursor-pointer"
-          />
-          <span class="text-xs mono text-slate-400">2025</span>
-          <span
-            id="activeYearBadge"
-            class="px-2.5 py-1 rounded-md text-xs mono font-bold bg-sky-500/20 text-sky-300 border border-sky-500/35 shrink-0"
-          >
-            2025
+        <!-- Legenda Tingkat Dampak -->
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <span class="text-slate-400 font-medium mr-0.5">Tingkat Dampak:</span>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-950/85 border border-slate-800 text-emerald-300 font-medium">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span> Rendah
+          </span>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-950/85 border border-slate-800 text-amber-300 font-medium">
+            <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span> Sedang
+          </span>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-950/85 border border-slate-800 text-orange-400 font-medium">
+            <span class="w-2.5 h-2.5 rounded-full bg-orange-500"></span> Berat
+          </span>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-950/85 border border-slate-800 text-rose-400 font-medium">
+            <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span> Kritis
           </span>
         </div>
       </div>
     </div>
   </header>
 
-  <!-- Main Editorial Body -->
-  <main class="flex-1 max-w-[1480px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-7">
+  <!-- Konten Utama -->
+  <main class="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 space-y-6">
 
-    <!-- Lead Essay & KPI Strip -->
-    <section class="grid grid-cols-1 xl:grid-cols-12 gap-4 items-stretch">
-      <article class="xl:col-span-6 rounded-2xl border border-slate-800 bg-slate-900/75 p-5 flex flex-col justify-between">
-        <div class="space-y-2.5">
-          <div class="text-[11px] font-bold uppercase tracking-widest text-sky-400">
-            Catatan Editorial • Tiga Dekade Perubahan Garis Pantai Jawa
+    <!-- Ringkasan Statistik & Filter Wilayah -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+      <div class="lg:col-span-5 rounded-2xl border border-slate-800 bg-slate-900/75 p-4 flex flex-col justify-between gap-3">
+        <div>
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-semibold uppercase tracking-wider text-sky-400">Status Periode Aktif</span>
+            <span id="eraToneBadge" class="px-2 py-0.5 rounded text-[11px] mono font-semibold bg-sky-500/15 text-sky-300 border border-sky-500/30">
+              ERA 2025
+            </span>
           </div>
-          <p class="text-sm text-slate-300 leading-relaxed">
-            Selama tiga puluh tahun (1995–2025), abrasi pesisir Pulau Jawa bergeser dari erosi lokal di sekitar muara sungai dan tepi tambak pada akhir 1990-an menjadi krisis spasial multi-faktor yang menggerus garis pantai hingga ratusan meter dan berkilometer. Di <strong class="text-white">Pantura</strong> (Banten utara, Karawang, Subang, Indramayu, Cirebon, Brebes, Pekalongan, Demak–Sayung, Jepara, Rembang, Tuban, Gresik, Sidoarjo, Pasuruan, Probolinggo), tekanan gelombang Laut Jawa bertemu dengan berkurangnya sabuk mangrove, konversi lahan budidaya, serta penurunan muka tanah (<em class="text-slate-200">land subsidence</em>). Sementara di <strong class="text-white">Pansela</strong> (Tanjung Lesung, Pangandaran, Cilacap, Kebumen, Kulon Progo, Bantul, Puger–Jember), energi gelombang Samudra Hindia, dinamika muara, dan perubahan suplai sedimen membentuk pola gerusan musiman dan struktural yang tajam.
+          <p id="eraVisualNote" class="text-xs sm:text-sm text-slate-300 mt-1.5 leading-relaxed"></p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-800/80">
+          <button type="button" data-region="ALL" class="region-filter-btn px-2.5 py-1 rounded-lg text-xs font-semibold transition cursor-pointer">
+            Semua (22)
+          </button>
+          <button type="button" data-region="PANTURA" class="region-filter-btn px-2.5 py-1 rounded-lg text-xs font-semibold transition cursor-pointer">
+            Pantura &amp; Madura
+          </button>
+          <button type="button" data-region="PANSELA" class="region-filter-btn px-2.5 py-1 rounded-lg text-xs font-semibold transition cursor-pointer">
+            Pansela &amp; Sunda
+          </button>
+          <input
+            id="searchSiteInput"
+            type="search"
+            placeholder="Cari titik pesisir..."
+            aria-label="Cari titik pesisir"
+            class="ml-auto w-full sm:w-44 rounded-lg border border-slate-700 bg-slate-950/80 px-2.5 py-1 text-xs text-slate-100 placeholder-slate-500 focus:border-sky-400 focus:outline-none"
+          />
+        </div>
+      </div>
+
+      <!-- 4 Kartu Ringkasan Metrik -->
+      <div class="lg:col-span-7 grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div class="rounded-2xl border border-slate-800 bg-slate-900/75 p-3.5 flex flex-col justify-between">
+          <span class="text-xs text-slate-400">Total Luas Abrasi</span>
+          <div class="my-1.5">
+            <div id="metricTotalArea" class="text-xl font-bold mono text-rose-400">0 Ha</div>
+            <div id="metricTotalAreaSub" class="text-[11px] text-slate-400 mt-0.5">22 titik (2025)</div>
+          </div>
+          <span class="text-[11px] text-slate-500">Tahun terpilih</span>
+        </div>
+
+        <div class="rounded-2xl border border-slate-800 bg-slate-900/75 p-3.5 flex flex-col justify-between">
+          <span class="text-xs text-slate-400">Mundur Maksimum</span>
+          <div class="my-1.5">
+            <div id="metricMaxRetreat" class="text-xl font-bold mono text-amber-400">~0 m</div>
+            <div id="metricMaxRetreatSub" class="text-[11px] text-slate-400 mt-0.5">-</div>
+          </div>
+          <span class="text-[11px] text-slate-500">Garis pantai</span>
+        </div>
+
+        <div class="rounded-2xl border border-slate-800 bg-slate-900/75 p-3.5 flex flex-col justify-between">
+          <span class="text-xs text-slate-400">Akumulasi 1995-&gt;2025</span>
+          <div class="my-1.5">
+            <div id="metricGrowth30" class="text-xl font-bold mono text-sky-400">+0 Ha</div>
+            <div id="metricGrowth30Sub" class="text-[11px] text-slate-400 mt-0.5">Kenaikan 30 tahun</div>
+          </div>
+          <span class="text-[11px] text-slate-500">Seluruh titik aktif</span>
+        </div>
+
+        <div class="rounded-2xl border border-slate-800 bg-slate-900/75 p-3.5 flex flex-col justify-between">
+          <span class="text-xs text-slate-400">Kritis &amp; Berat</span>
+          <div class="my-1.5">
+            <div id="metricSevere" class="text-xl font-bold mono text-white">0 / 22</div>
+            <div id="metricSevereSub" class="text-[11px] text-slate-400 mt-0.5">Status tinggi</div>
+          </div>
+          <span class="text-[11px] text-slate-500">Periode aktif</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Peta Interaktif Satelit & Kontrol Perbandingan -->
+    <section class="rounded-2xl border border-slate-800 bg-slate-900/75 p-3.5 sm:p-4 space-y-3">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-2 px-1">
+        <div>
+          <h2 class="text-sm sm:text-base font-bold text-white">
+            Peta Satelit Abrasi Pulau Jawa — <span id="mapYearLabel" class="mono text-sky-400">2025</span>
+          </h2>
+          <p class="text-xs text-slate-400">
+            Garis putus-putus: acuan garis pantai <strong class="text-slate-200">1995</strong> • Garis tegas: batas abrasi <strong id="activeBoundaryYearText" class="text-rose-300">2025</strong>
           </p>
         </div>
-        <div class="mt-4 pt-3 border-t border-slate-800/90 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
-          <span id="periodStatusText" class="font-medium text-sky-300">Menampilkan kondisi spasial tahun: 2025</span>
-          <span>22 titik pantauan • Klik penanda peta atau baris matriks</span>
-        </div>
-      </article>
 
-      <!-- 4 Dynamic KPI Cards -->
-      <div class="xl:col-span-6 grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div class="rounded-2xl border border-slate-800 bg-slate-900/75 p-4 flex flex-col justify-between">
-          <span class="text-xs text-slate-400">Akumulasi Luas Abrasi</span>
-          <div class="my-2">
-            <div id="kpiTotalArea" class="text-xl sm:text-2xl font-bold mono text-rose-400">0 Ha</div>
-            <div id="kpiTotalAreaSub" class="text-[11px] text-slate-400 mt-0.5">22 titik (2025)</div>
+        <!-- Kontrol Mode Bandingkan Dua Tahun (Swipe / Tahun Pembanding) -->
+        <div class="flex flex-wrap items-center gap-2 bg-slate-950/90 border border-slate-800 rounded-xl px-3 py-1.5 text-xs">
+          <label class="inline-flex items-center gap-1.5 text-slate-200 font-medium cursor-pointer select-none">
+            <input id="compareToggle" type="checkbox" class="accent-sky-400 rounded cursor-pointer" />
+            <span>Bandingkan 2 Tahun</span>
+          </label>
+          <select
+            id="compareYearSelect"
+            aria-label="Pilih tahun pembanding"
+            class="rounded-md border border-slate-700 bg-slate-900 px-2 py-1 mono text-xs text-sky-300 focus:border-sky-400 focus:outline-none cursor-pointer"
+          >
+            <option value="1995">vs 1995</option>
+            <option value="2000">vs 2000</option>
+            <option value="2005">vs 2005</option>
+            <option value="2010">vs 2010</option>
+            <option value="2015">vs 2015</option>
+            <option value="2020">vs 2020</option>
+            <option value="2025">vs 2025</option>
+          </select>
+          <div id="swipeControlWrap" class="hidden items-center gap-1.5 pl-1 border-l border-slate-800">
+            <span class="text-[11px] text-slate-400">Swipe:</span>
+            <input
+              id="swipeSlider"
+              type="range"
+              min="0"
+              max="100"
+              value="50"
+              aria-label="Geser pembatas perbandingan dua tahun pada peta"
+              class="w-20 accent-amber-400 cursor-pointer"
+            />
+            <span id="swipePctLabel" class="mono text-[11px] text-amber-300 w-8">50%</span>
           </div>
-          <span class="text-[11px] text-slate-500">Filter segmen aktif</span>
-        </div>
-
-        <div class="rounded-2xl border border-slate-800 bg-slate-900/75 p-4 flex flex-col justify-between">
-          <span class="text-xs text-slate-400">Mundur Garis Pantai</span>
-          <div class="my-2">
-            <div id="kpiMaxRetreat" class="text-xl sm:text-2xl font-bold mono text-amber-400">0 m</div>
-            <div id="kpiMaxRetreatSub" class="text-[11px] text-slate-400 mt-0.5">Tertinggi: -</div>
-          </div>
-          <span class="text-[11px] text-slate-500">Maksimum di tahun terpilih</span>
-        </div>
-
-        <div class="rounded-2xl border border-slate-800 bg-slate-900/75 p-4 flex flex-col justify-between">
-          <span class="text-xs text-slate-400">Pertumbuhan 30 Thn</span>
-          <div class="my-2">
-            <div id="kpiGrowth30" class="text-xl sm:text-2xl font-bold mono text-sky-400">+0 Ha</div>
-            <div id="kpiGrowth30Sub" class="text-[11px] text-slate-400 mt-0.5">Rentang 1995 → 2025</div>
-          </div>
-          <span class="text-[11px] text-slate-500">Kenaikan luas terdampak</span>
-        </div>
-
-        <div class="rounded-2xl border border-slate-800 bg-slate-900/75 p-4 flex flex-col justify-between">
-          <span class="text-xs text-slate-400">Status Kritis / Berat</span>
-          <div class="my-2">
-            <div id="kpiSevereCount" class="text-xl sm:text-2xl font-bold mono text-white">0 / 22</div>
-            <div id="kpiSevereCountSub" class="text-[11px] text-slate-400 mt-0.5">Pada tahun 2025</div>
-          </div>
-          <span class="text-[11px] text-slate-500">Kritis + Berat</span>
         </div>
       </div>
-    </section>
 
-    <!-- Region Filter & Search Strip -->
-    <section class="rounded-2xl border border-slate-800 bg-slate-900/75 p-4 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
-      <div class="flex flex-wrap items-center gap-2">
-        <span class="text-xs font-semibold uppercase tracking-wider text-slate-400 mr-1">Wilayah Pesisir:</span>
-        <button type="button" data-region="ALL" class="region-pill px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer">
-          Semua Pulau Jawa (22)
-        </button>
-        <button type="button" data-region="PANTURA" class="region-pill px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer">
-          Pantura &amp; Selat Madura
-        </button>
-        <button type="button" data-region="PANSELA" class="region-pill px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer">
-          Pansela &amp; Selat Sunda
-        </button>
-      </div>
+      <!-- Container Peta Leaflet -->
+      <div id="javaCoastalMap" class="border border-slate-800"></div>
 
-      <div class="flex flex-wrap items-center gap-2.5">
-        <input
-          id="siteSearchInput"
-          type="search"
-          placeholder="Cari lokasi (mis. Pekalongan, Demak, Puger, Cilacap)..."
-          aria-label="Cari lokasi pesisir"
-          class="w-full sm:w-72 rounded-lg border border-slate-700 bg-slate-950/80 px-3 py-1.5 text-xs text-slate-100 placeholder-slate-500 focus:border-sky-400 focus:outline-none"
-        />
-        <button
-          type="button"
-          id="btnResetView"
-          class="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer"
-        >
-          Reset Peta Jawa
-        </button>
-      </div>
-    </section>
-
-    <!-- Primary Interactive Workspace: Satellite Map + Site Analysis Dossier -->
-    <section id="peta-satelit" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-
-      <!-- Left: Google Earth Pro Style Satellite Map -->
-      <div class="lg:col-span-7 rounded-2xl border border-slate-800 bg-slate-900/75 p-3.5 sm:p-4 space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-2 px-1">
-          <div>
-            <h2 class="text-sm sm:text-base font-bold text-white">
-              Peta Citra Satelit Abrasi Pesisir (<span id="mapHeadingYear" class="mono text-sky-400">2025</span>)
-            </h2>
-            <p class="text-xs text-slate-400">
-              Zona lingkaran &amp; penanda menyesuaikan tahun 1995–2025 • Klik titik untuk membuka rekam jejak 5 tahunan
-            </p>
+      <!-- Bar Kontrol Opasitas Citra, Google Earth & Ekspor .KML -->
+      <div class="rounded-xl border border-slate-800 bg-slate-950/90 p-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-xs">
+        <div class="flex flex-wrap items-center gap-3">
+          <div class="flex items-center gap-2">
+            <span class="text-slate-400 font-medium">Opasitas Citra:</span>
+            <input
+              id="satelliteOpacitySlider"
+              type="range"
+              min="25"
+              max="100"
+              step="5"
+              value="100"
+              aria-label="Atur opasitas citra satelit"
+              class="w-28 accent-sky-400 cursor-pointer"
+            />
+            <span id="satelliteOpacityLabel" class="mono text-sky-300 w-9">100%</span>
           </div>
-          <div class="flex flex-wrap items-center gap-2 text-[11px]">
-            <span class="inline-flex items-center gap-1.5 px-2 py-1 rounded bg-slate-950/90 border border-slate-800 text-emerald-300">
-              <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span> Rendah
+          <span class="hidden md:inline text-slate-600">|</span>
+          <div class="flex items-center gap-3 text-[11px]">
+            <span class="inline-flex items-center gap-1.5 text-slate-300">
+              <span class="w-4 border-t-2 border-dashed border-sky-300 inline-block"></span> Acuan 1995
             </span>
-            <span class="inline-flex items-center gap-1.5 px-2 py-1 rounded bg-slate-950/90 border border-slate-800 text-amber-300">
-              <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span> Sedang
-            </span>
-            <span class="inline-flex items-center gap-1.5 px-2 py-1 rounded bg-slate-950/90 border border-slate-800 text-orange-400">
-              <span class="w-2.5 h-2.5 rounded-full bg-orange-500"></span> Berat
-            </span>
-            <span class="inline-flex items-center gap-1.5 px-2 py-1 rounded bg-slate-950/90 border border-slate-800 text-rose-400">
-              <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span> Kritis
+            <span class="inline-flex items-center gap-1.5 text-rose-300">
+              <span class="w-4 border-t-2 border-rose-400 inline-block"></span> Batas Tahun Aktif
             </span>
           </div>
         </div>
 
-        <div id="javaEarthMap" class="border border-slate-800"></div>
-
-        <!-- Google Earth Pro Control Strip -->
-        <div class="rounded-xl border border-slate-800 bg-slate-950/90 p-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-xs">
-          <div class="flex flex-wrap items-center gap-3.5">
-            <div class="flex items-center gap-2">
-              <span class="text-slate-400 font-medium">Opasitas Citra:</span>
-              <input
-                id="satOpacityRange"
-                type="range"
-                min="25"
-                max="100"
-                step="5"
-                value="100"
-                aria-label="Atur opasitas citra satelit"
-                class="w-24 accent-sky-400 cursor-pointer"
-              />
-              <span id="satOpacityValue" class="mono text-sky-300 w-9">100%</span>
-            </div>
-            <label class="inline-flex items-center gap-1.5 text-slate-300 cursor-pointer select-none">
-              <input id="satEnhanceCheck" type="checkbox" checked class="accent-sky-400 rounded cursor-pointer" />
-              <span>Pertajam Kontras Pantai &amp; Tambak</span>
-            </label>
-          </div>
-
-          <div class="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              id="btnZoomShoreline"
-              class="px-2.5 py-1.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/35 font-semibold transition cursor-pointer"
-            >
-              Zoom Garis Pantai / Tambak (15x)
-            </button>
-            <a
-              id="googleEarthExternalLink"
-              href="https://earth.google.com/web/"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="px-2.5 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/35 font-semibold transition inline-flex items-center gap-1"
-            >
-              <span>Buka di Google Earth ↗</span>
-            </a>
-          </div>
-        </div>
-
-        <!-- Quick Site Selector Pills -->
-        <div id="quickSitePills" class="flex flex-wrap gap-1.5 pt-0.5"></div>
-      </div>
-
-      <!-- Right: Selected Coastal Site Dossier (1995–2025) -->
-      <div class="lg:col-span-5 rounded-2xl border border-slate-800 bg-slate-900/75 p-4 sm:p-5 space-y-4">
-        <div class="flex items-start justify-between gap-3 border-b border-slate-800 pb-3.5">
-          <div>
-            <div class="flex flex-wrap items-center gap-2 mb-1">
-              <span id="dossierRegionBadge" class="px-2 py-0.5 rounded text-[11px] font-semibold bg-sky-500/15 text-sky-300 border border-sky-500/30">
-                PANTURA • JAWA TENGAH
-              </span>
-              <span id="dossierSeverityBadge" class="px-2 py-0.5 rounded text-[11px] font-semibold border">
-                KRITIS
-              </span>
-            </div>
-            <h2 id="dossierTitle" class="font-editorial text-xl sm:text-2xl font-bold text-white leading-snug">
-              Pesisir Pekalongan (Degayu–Kraton–Simonet–Tratebang)
-            </h2>
-            <p id="dossierCoords" class="mono text-xs text-slate-400 mt-0.5">-6.8680° LS, 109.6780° BT</p>
-          </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <a
+            id="btnOpenGoogleEarth"
+            href="https://earth.google.com/web/"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="px-3 py-1.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/35 font-semibold transition inline-flex items-center gap-1"
+          >
+            <span>Buka di Google Earth ↗</span>
+          </a>
           <button
             type="button"
-            id="btnCenterSelected"
-            class="shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer"
+            id="btnExportKml"
+            class="px-3 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/35 font-semibold transition cursor-pointer"
+            title="Unduh file KML seluruh 22 titik pesisir (1995–2025) untuk dibuka di Google Earth Pro"
           >
-            Fokus Titik
+            Ekspor .KML (Earth Pro)
           </button>
         </div>
+      </div>
 
-        <!-- 7-Period Snapshot Grid (1995, 2000, 2005, 2010, 2015, 2020, 2025) -->
+      <!-- Pilihan Cepat 22 Titik Pesisir -->
+      <div id="siteQuickButtons" class="flex flex-wrap gap-1.5 pt-0.5"></div>
+    </section>
+
+    <!-- Panel Analisis Titik Pesisir Terpilih -->
+    <section class="rounded-2xl border border-slate-800 bg-slate-900/75 p-4 sm:p-5 space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 border-b border-slate-800 pb-3.5">
         <div>
-          <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2">
-            Rekam Jejak 5 Tahunan Lokasi Terpilih (1995–2025) — Klik tahun untuk berpindah
+          <div class="flex flex-wrap items-center gap-2 mb-1">
+            <span id="selectedRegionBadge" class="px-2 py-0.5 rounded text-[11px] font-semibold bg-sky-500/15 text-sky-300 border border-sky-500/30">
+              PANTURA • JAWA TENGAH
+            </span>
+            <span id="selectedSeverityBadge" class="px-2 py-0.5 rounded text-[11px] font-semibold border">
+              KRITIS
+            </span>
+            <span id="selectedCoordsText" class="mono text-xs text-slate-400"></span>
           </div>
-          <div id="sitePeriodGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+          <h2 id="selectedSiteTitle" class="text-lg sm:text-xl font-bold text-white"></h2>
         </div>
 
-        <!-- Active Year Observation -->
-        <div class="rounded-xl border border-slate-800 bg-slate-950/65 p-3.5 space-y-1">
-          <div class="text-[11px] font-bold uppercase tracking-wider text-sky-400">
-            Kondisi &amp; Perubahan Tahun <span id="dossierActiveYear" class="mono">2025</span>
+        <div class="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            id="btnFocusSelectedSite"
+            class="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer"
+          >
+            Pusatkan di Peta
+          </button>
+        </div>
+      </div>
+
+      <!-- Ringkasan 7 Periode 5 Tahunan untuk Titik Terpilih -->
+      <div id="selectedSiteTimelineCards" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2"></div>
+
+      <!-- Uraian Analisis Tahun Aktif, Perubahan Garis Pantai, Penyebab Utama & Dampak -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5">
+        <div class="lg:col-span-6 rounded-xl border border-slate-800 bg-slate-950/65 p-3.5 space-y-2">
+          <div class="text-xs font-semibold uppercase tracking-wider text-sky-400">
+            Analisis Kondisi Tahun <span id="analysisActiveYearLabel" class="mono">2025</span> &amp; Pergeseran Garis Pantai
           </div>
-          <p id="dossierYearSummary" class="text-xs sm:text-sm text-slate-200 leading-relaxed"></p>
+          <p id="analysisYearNarrative" class="text-xs sm:text-sm text-slate-200 leading-relaxed"></p>
+          <p id="analysisShorelineShift" class="text-xs text-amber-300 leading-relaxed pt-1 border-t border-slate-800/80"></p>
         </div>
 
-        <!-- Long-term Trajectory & Causes/Impacts -->
-        <div class="rounded-xl border border-slate-800 bg-slate-950/65 p-3.5 space-y-1">
-          <div class="text-[11px] font-bold uppercase tracking-wider text-amber-400">
-            Evolusi Spasial 1995 → 2025
+        <div class="lg:col-span-3 rounded-xl border border-slate-800 bg-slate-950/65 p-3.5 space-y-1.5">
+          <div class="text-xs font-semibold uppercase tracking-wider text-rose-300">
+            Penyebab Utama Abrasi
           </div>
-          <p id="dossierTrajectory" class="text-xs sm:text-sm text-slate-300 leading-relaxed"></p>
+          <p id="analysisCausesText" class="text-xs sm:text-sm text-slate-300 leading-relaxed"></p>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div class="rounded-xl border border-slate-800 bg-slate-950/65 p-3 space-y-1">
-            <div class="text-xs font-semibold text-rose-300">Penyebab Utama Abrasi</div>
-            <p id="dossierCauses" class="text-xs text-slate-300 leading-relaxed"></p>
+        <div class="lg:col-span-3 rounded-xl border border-slate-800 bg-slate-950/65 p-3.5 space-y-1.5">
+          <div class="text-xs font-semibold uppercase tracking-wider text-emerald-300">
+            Dampak Sosial-Ekonomi &amp; Lingkungan
           </div>
-          <div class="rounded-xl border border-slate-800 bg-slate-950/65 p-3 space-y-1">
-            <div class="text-xs font-semibold text-emerald-300">Dampak Wilayah &amp; Warga</div>
-            <p id="dossierImpacts" class="text-xs text-slate-300 leading-relaxed"></p>
-          </div>
+          <p id="analysisImpactsText" class="text-xs sm:text-sm text-slate-300 leading-relaxed"></p>
         </div>
       </div>
     </section>
 
-    <!-- Full 5-Year Comparison Matrix (1995, 2000, 2005, 2010, 2015, 2020, 2025) -->
-    <section id="matriks-1995-2025" class="rounded-2xl border border-slate-800 bg-slate-900/75 p-4 sm:p-5 space-y-4">
-      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2">
+    <!-- Tabel Perbandingan Per 5 Tahun (1995 hingga 2025) -->
+    <section class="rounded-2xl border border-slate-800 bg-slate-900/75 p-4 sm:p-5 space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
         <div>
-          <h2 class="font-editorial text-xl sm:text-2xl font-bold text-white">
-            Matriks Perbandingan Abrasi Per 5 Tahun (1995–2025)
+          <h2 class="text-base sm:text-lg font-bold text-white">
+            Tabel Perbandingan Abrasi Per 5 Tahun (1995–2025)
           </h2>
           <p class="text-xs sm:text-sm text-slate-400">
-            Perbandingan luas terdampak (Ha), estimasi kemunduran garis pantai (m), dan tingkat keparahan setiap 5 tahun dari 1995 hingga 2025
+            Kolom per 5 tahun mulai 1995 sampai 2025: luas terdampak (Ha), estimasi perubahan garis pantai (m), dan tingkat dampak
           </p>
         </div>
-        <div class="flex flex-wrap items-center gap-3 text-xs mono text-slate-400">
-          <span id="matrixRowCount">22 lokasi pesisir</span>
-          <span class="text-slate-600">•</span>
-          <span id="matrixRegionalTotals" class="text-sky-300"></span>
-        </div>
+        <div id="tableSummaryCount" class="text-xs mono text-slate-400">22 titik pesisir</div>
       </div>
 
       <div class="overflow-x-auto rounded-xl border border-slate-800">
-        <table class="w-full text-left border-collapse min-w-[1260px]">
+        <table class="w-full text-left border-collapse min-w-[1240px]">
           <thead>
             <tr class="bg-slate-950 text-slate-300 text-xs uppercase tracking-wider border-b border-slate-800">
-              <th class="py-3 px-3.5 font-semibold sticky-col bg-slate-950 border-r border-slate-800/80">Lokasi &amp; Segmen</th>
+              <th class="py-3 px-3.5 font-semibold sticky-col bg-slate-950 border-r border-slate-800/80">Titik Pesisir</th>
               <th class="py-3 px-3 font-semibold">1995</th>
               <th class="py-3 px-3 font-semibold">2000</th>
               <th class="py-3 px-3 font-semibold">2005</th>
@@ -515,173 +468,198 @@
               <th class="py-3 px-3 font-semibold">2015</th>
               <th class="py-3 px-3 font-semibold">2020</th>
               <th class="py-3 px-3 font-semibold">2025</th>
-              <th class="py-3 px-3.5 font-semibold">Selisih 1995→2025</th>
+              <th class="py-3 px-3.5 font-semibold">Perubahan 1995-&gt;2025</th>
             </tr>
           </thead>
-          <tbody id="comparisonMatrixBody" class="divide-y divide-slate-800/80 text-xs"></tbody>
+          <tbody id="fiveYearTableBody" class="divide-y divide-slate-800/80 text-xs"></tbody>
         </table>
       </div>
     </section>
 
-    <!-- Thematic & Regional Synthesis Section -->
-    <section id="analisis-mendalam" class="grid grid-cols-1 lg:grid-cols-3 gap-4">
-      <div class="rounded-2xl border border-slate-800 bg-slate-900/75 p-5 space-y-2.5">
-        <div class="text-xs font-bold uppercase tracking-wider text-sky-400">01 • Dinamika 1995–2005</div>
-        <h3 class="font-editorial text-lg font-bold text-white">Fase Awal Tekanan Tambak &amp; Muara</h3>
-        <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
-          Pada rentang 1995–2005, abrasi di pesisir Jawa umumnya tampak pada tepian tambak budidaya, muara sungai yang mengalami ketidakseimbangan suplai sedimen, serta ruas pantai yang kehilangan sabuk mangrove. Di kawasan seperti Sayung–Demak, Muara Gembong–Karawang, dan Indramayu, garis pantai mulai mengalami gerusan berulang saat angin barat dan pasang purnama.
-        </p>
-      </div>
-
-      <div class="rounded-2xl border border-slate-800 bg-slate-900/75 p-5 space-y-2.5">
-        <div class="text-xs font-bold uppercase tracking-wider text-amber-400">02 • Dinamika 2010–2015</div>
-        <h3 class="font-editorial text-lg font-bold text-white">Akselerasi Subsiden &amp; Rob Pesisir</h3>
-        <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
-          Memasuki 2010–2015, interaksi antara kenaikan muka air pasang, gelombang musim barat/selatan, dan penurunan muka tanah (<em class="text-slate-200">land subsidence</em>)—terutama di pesisir utara Jawa Tengah (Pekalongan, Demak, Semarang) dan sebagian Jawa Barat—mempercepat mundurnya garis pantai serta memperluas genangan air payau ke lahan budidaya dan permukiman.
-        </p>
-      </div>
-
-      <div class="rounded-2xl border border-slate-800 bg-slate-900/75 p-5 space-y-2.5">
-        <div class="text-xs font-bold uppercase tracking-wider text-rose-400">03 • Dinamika 2020–2025</div>
-        <h3 class="font-editorial text-lg font-bold text-white">Krisis Spasial &amp; Adaptasi Terpadu</h3>
-        <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
-          Pada periode 2020–2025, akumulasi perubahan garis pantai menuntut pendekatan adaptasi yang lebih terpadu: rehabilitasi mangrove dan <em class="text-slate-200">hybrid engineering</em> (pemecah gelombang permeabel/sediment trap), pengendalian pengambilan air tanah berlebih di kawasan pesisir, perlindungan sempadan pantai selatan, serta penataan ulang ruang dan infrastruktur warga terdampak.
-        </p>
-      </div>
-    </section>
-
-    <!-- Methodology Disclaimer -->
-    <section class="rounded-2xl border border-slate-800/80 bg-slate-900/50 p-4 sm:p-5 text-xs text-slate-400 space-y-1.5">
-      <div class="font-semibold uppercase tracking-wider text-slate-200">Catatan Metodologi &amp; Rujukan Spasial</div>
-      <p class="leading-relaxed">
-        Data kuantitatif luas terdampak (Ha), estimasi kemunduran garis pantai (m), dan klasifikasi status pada deret lima tahunan (1995, 2000, 2005, 2010, 2015, 2020, 2025) merupakan sintesis analitis untuk eksplorasi visual dan perbandingan historis antar-wilayah pesisir Pulau Jawa. Untuk kajian teknis rinci, penetapan sempadan, atau rekayasa bangunan pantai pada lokasi spesifik, gunakan citra satelit resolusi sangat tinggi, data batimetri/topografi mutakhir, serta data resmi instansi terkait (BIG, KKP, Kementerian PU, BMKG, dan pemerintah daerah).
-      </p>
+    <!-- Catatan Metodologi -->
+    <section class="rounded-2xl border border-slate-800/80 bg-slate-900/50 p-4 text-xs text-slate-400 leading-relaxed">
+      <strong class="text-slate-200">Catatan Metodologi:</strong> Nilai luas terdampak (Ha), estimasi kemunduran garis pantai (m), dan tingkat dampak pada interval lima tahunan (1995, 2000, 2005, 2010, 2015, 2020, 2025) disusun sebagai pemodelan indikatif perubahan garis pantai Pulau Jawa dan karakter visual citra satelit per era untuk eksplorasi spasial. Untuk keperluan teknis, penetapan sempadan pantai, atau perencanaan konstruksi di lapangan, rujuk pada pengukuran batimetri/topografi lapangan, citra resolusi tinggi multi-tanggal, serta data instansi resmi (BIG, KKP, Kementerian PU, BMKG, dan pemerintah daerah).
     </section>
 
   </main>
 
   <footer class="border-t border-slate-800/80 py-4 px-4 text-center text-xs text-slate-500">
-    Rekam Jejak Abrasi Pesisir Pulau Jawa (1995–2025) • Peta Satelit (Esri World Imagery / Google Satellite Tile) &amp; Leaflet.js
+    Peta &amp; Analisis Abrasi Pantai Pulau Jawa (1995–2025) • Esri World Imagery &amp; Esri World Boundaries and Places • Leaflet.js
   </footer>
 
   <script>
     /**
-     * Periode 5 tahunan resmi: 1995 sampai 2025
+     * Deret tahun 5 tahunan resmi (1995 sampai 2025)
      */
-    const YEARS = [1995, 2000, 2005, 2010, 2015, 2020, 2025];
+    const FIVE_YEAR_STEPS = [1995, 2000, 2005, 2010, 2015, 2020, 2025];
 
     /**
-     * Dataset 22 Titik Pesisir Strategis di Pulau Jawa (Pantura, Pansela, Selat Sunda & Madura)
-     * Format per tahun: [areaHa, retreatM, severity, summary]
+     * Karakter visual citra satelit per era tahun saat tombol tahun diklik
+     */
+    const ERA_VISUAL_PROFILES = {
+      1995: {
+        filter: 'sepia(0.28) contrast(1.04) saturate(0.92) brightness(0.97)',
+        label: 'ERA 1995 • CITRA AWAL DEKADE',
+        note: 'Tahun 1995: Karakter citra satelit bernuansa hangat/arsip awal. Sabuk vegetasi pesisir dan garis pantai acuan 1995 masih menjadi patokan awal sebelum percepatan subsiden dan perluasan tambak/rob di banyak segmen Pantura.'
+      },
+      2000: {
+        filter: 'sepia(0.18) contrast(1.07) saturate(0.98) brightness(0.99)',
+        label: 'ERA 2000 • TRANSISI AWAL ABAD',
+        note: 'Tahun 2000: Nuansa citra satelit bergeser menuju keseimbangan warna lebih netral. Gerusan di sekitar muara sungai dan tepian tambak mulai melebar dibanding garis pantai acuan 1995.'
+      },
+      2005: {
+        filter: 'sepia(0.08) contrast(1.10) saturate(1.04) brightness(1.00)',
+        label: 'ERA 2005 • DINAMIKA PESISIR MENENGAH',
+        note: 'Tahun 2005: Kontras citra dipertegas untuk memperlihatkan perubahan lahan tambak, sempadan pantai, serta titik-titik erosi aktif di Pantura maupun Pansela.'
+      },
+      2010: {
+        filter: 'contrast(1.13) saturate(1.09) brightness(1.01)',
+        label: 'ERA 2010 • TEKANAN ROB & SUBSIDEN',
+        note: 'Tahun 2010: Citra satelit tampil lebih tajam dan jernih, menyoroti interaksi kemunduran garis pantai, genangan rob, dan penurunan muka tanah pada sejumlah pusat pesisir.'
+      },
+      2015: {
+        filter: 'contrast(1.15) saturate(1.14) brightness(1.02)',
+        label: 'ERA 2015 • EKSKLASI GARIS PANTAI',
+        note: 'Tahun 2015: Saturasi dan ketajaman ditingkatkan agar batas daratan, perairan, dan area terabrasi tampak kontras terhadap garis pantai acuan 1995.'
+      },
+      2020: {
+        filter: 'contrast(1.17) saturate(1.18) brightness(1.02)',
+        label: 'ERA 2020 • AKUMULASI TINGGI',
+        note: 'Tahun 2020: Citra berdefinisi tajam memperlihatkan pergeseran garis pantai yang semakin jauh dari acuan 1995 serta kebutuhan perlindungan pesisir terpadu.'
+      },
+      2025: {
+        filter: 'contrast(1.19) saturate(1.22) brightness(1.03)',
+        label: 'ERA 2025 • KONDISI TERKINI',
+        note: 'Tahun 2025: Citra satelit berketajaman tinggi menunjukkan akumulasi perubahan garis pantai selama 30 tahun sejak 1995 beserta zona prioritas penanganan.'
+      }
+    };
+
+    /**
+     * 22 Titik Pesisir di Seluruh Pulau Jawa (dari Banten hingga Jawa Timur)
+     * Format per tahun: [areaHa, retreatMeters, severity, summary]
      */
     const COASTAL_SITES = [
       {
-        id: 'banten-tanjung-lesung',
-        name: 'Pesisir Tanjung Lesung & Selat Sunda Barat',
+        id: 'tanjung-lesung-banten',
+        name: 'Tanjung Lesung & Selat Sunda Barat',
         region: 'PANSELA',
-        subRegion: 'Selat Sunda / Barat',
         province: 'Banten',
         coords: [-6.482, 105.652],
+        bearingDeg: 235,
         history: {
-          1995: [25, 65, 'Rendah', 'Garis pantai berpasir dan batuan pesisir relatif terjaga dengan erosi lokal terbatas saat gelombang barat daya.'],
-          2000: [42, 110, 'Rendah', 'Mulai tampak pengikisan sempadan pantai dan vegetasi pesisir pada titik-titik terbuka terhadap swell Selat Sunda.'],
-          2005: [64, 165, 'Sedang', 'Dinamika gelombang tinggi dan arus pesisir menggerus sebagian bantaran pantai serta akses tepi laut.'],
-          2010: [88, 225, 'Sedang', 'Erosi pantai semakin terasa di segmen berpasir lepas dan sekitar muara kecil saat musim gelombang kuat.'],
-          2015: [115, 290, 'Sedang', 'Sempadan pantai dan fasilitas wisata/nelayan pesisir membutuhkan perlindungan tebing dan penataan vegetasi.'],
-          2020: [148, 370, 'Berat', 'Frekuensi gelombang tinggi dan badai pesisir mempercepat pengikisan bibir pantai di sejumlah titik rawan.'],
-          2025: [185, 455, 'Berat', 'Tekanan abrasi dan perubahan garis pantai menuntut penguatan sempadan pantai serta sabuk vegetasi pesisir.']
+          1995: [25, 65, 'Rendah', 'Garis pantai berpasir dan sempadan vegetasi di Selat Sunda barat relatif terjaga dengan erosi musiman terbatas.'],
+          2000: [42, 110, 'Rendah', 'Erosi ringan mulai tampak pada titik pantai terbuka yang menghadap gelombang barat daya.'],
+          2005: [64, 165, 'Sedang', 'Gelombang tinggi dan arus pesisir mengikis sebagian bantaran pantai serta akses tepi laut.'],
+          2010: [88, 225, 'Sedang', 'Gerusan pantai meluas pada segmen berpasir lepas dan sekitar muara sungai kecil.'],
+          2015: [115, 290, 'Sedang', 'Sempadan pantai dan fasilitas pesisir memerlukan penguatan vegetasi serta pelindung lokal.'],
+          2020: [148, 370, 'Berat', 'Frekuensi gelombang selatan/barat daya yang kuat mempercepat pengikisan bibir pantai.'],
+          2025: [185, 455, 'Berat', 'Perubahan garis pantai menuntut penjagaan sempadan pantai dan sabuk vegetasi pesisir.']
         },
-        trajectory: 'Dari 1995 (25 Ha) hingga 2025 (185 Ha), area terdampak meningkat +160 Ha seiring paparan gelombang Selat Sunda dan Samudra Hindia.',
-        causes: 'Swell Selat Sunda & Samudra Hindia, arus sejajar pantai, serta perubahan tutupan vegetasi sempadan.',
-        impacts: 'Pengikisan sempadan pantai, ancaman pada fasilitas pesisir/wisata, dan penyempitan ruang pantai.'
+        causes: 'Gelombang swell Selat Sunda & Samudra Hindia, arus sejajar pantai, serta perubahan tutupan vegetasi sempadan.',
+        impacts: 'Pengikisan sempadan pantai, penyempitan ruang pantai, dan kerentanan fasilitas/akses pesisir.'
       },
       {
-        id: 'serang-pontang-tanara',
-        name: 'Pesisir Pontang–Tanara (Muara Ciujung)',
+        id: 'pontang-tanara-serang',
+        name: 'Pontang–Tanara (Muara Ciujung)',
         region: 'PANTURA',
-        subRegion: 'Pantura Barat',
         province: 'Banten',
         coords: [-6.008, 106.255],
+        bearingDeg: 350,
         history: {
-          1995: [45, 140, 'Rendah', 'Sabuk bakau dan tepian muara Ciujung masih menahan sebagian besar energi gelombang Laut Jawa.'],
-          2000: [72, 220, 'Sedang', 'Pembukaan tambak dan berkurangnya jalur bakau mulai memicu gerusan di tepi pematang tambak terluar.'],
-          2005: [105, 320, 'Sedang', 'Abrasi menggerus tanggul tambak dan jalur akses nelayan pada puncak musim angin barat.'],
-          2010: [148, 450, 'Sedang', 'Garis pantai mundur lebih nyata di segmen terbuka dan sekitar muara sungai.'],
-          2015: [195, 590, 'Berat', 'Genangan rob dan erosi pematang tambak mulai meluas ke lahan budidaya lapisan kedua.'],
-          2020: [255, 770, 'Berat', 'Banyak petak tambak terluar tergerus gelombang pasang serta menipisnya vegetasi pelindung alami.'],
-          2025: [325, 980, 'Kritis', 'Intrusi payau dan abrasi menekan lahan tambak serta permukiman pesisir rendah; pemulihan mangrove sangat krusial.']
+          1995: [45, 140, 'Rendah', 'Sabuk bakau di sekitar muara Ciujung masih meredam sebagian besar gelombang Laut Jawa.'],
+          2000: [72, 220, 'Sedang', 'Pembukaan tambak dan penipisan bakau memicu gerusan pada pematang tambak terluar.'],
+          2005: [105, 320, 'Sedang', 'Abrasi menggerus tanggul tambak dan jalur akses nelayan saat puncak angin barat.'],
+          2010: [148, 450, 'Sedang', 'Garis pantai mundur lebih jelas di segmen terbuka dan dekat muara sungai.'],
+          2015: [195, 590, 'Berat', 'Genangan rob dan abrasi merambah ke lapisan tambak budidaya yang lebih ke dalam.'],
+          2020: [255, 770, 'Berat', 'Banyak petak tambak terluar tergerus gelombang pasang akibat minimnya pelindung alami.'],
+          2025: [325, 980, 'Kritis', 'Intrusi payau, rob, dan abrasi menekan lahan tambak serta permukiman pesisir rendah.']
         },
-        trajectory: 'Naik dari 45 Ha (1995) menjadi 325 Ha (2025), bertambah +280 Ha selama 30 tahun seiring melemahnya sabuk bakau.',
-        causes: 'Gelombang Laut Jawa, konversi mangrove menjadi tambak, serta dinamika sedimentasi muara Ciujung.',
-        impacts: 'Hilangnya luas tambak produktif, rob pada jalan desa, dan pergeseran batas lahan warga.'
+        causes: 'Gelombang Laut Jawa, konversi mangrove menjadi tambak, dan dinamika sedimentasi muara Ciujung.',
+        impacts: 'Hilangnya lahan tambak produktif, rob pada jalan desa, dan pergeseran batas lahan warga.'
       },
       {
-        id: 'karawang-cibuaya-muaragembong',
-        name: 'Karawang (Cibuaya–Batujaya) & Muara Gembong',
+        id: 'muara-gembong-bekasi',
+        name: 'Muara Gembong, Kab. Bekasi',
         region: 'PANTURA',
-        subRegion: 'Pantura Barat',
+        province: 'Jawa Barat',
+        coords: [-5.948, 107.015],
+        bearingDeg: 355,
+        history: {
+          1995: [85, 310, 'Sedang', 'Erosi mulai menggerus ujung tanjung muara dan tepi tambak pesisir utara Bekasi.'],
+          2000: [150, 540, 'Sedang', 'Garis pantai mundur seiring tekanan gelombang utara dan perubahan suplai sedimen muara.'],
+          2005: [230, 810, 'Berat', 'Tanggul tambak terluar tergerus dan sabuk bakau semakin menyempit di sejumlah blok.'],
+          2010: [330, 1150, 'Berat', 'Abrasi dan rob mengancam tambak serta permukiman pesisir dekat muara.'],
+          2015: [445, 1520, 'Kritis', 'Garis pantai bergeser jauh ke daratan pada segmen terbuka tanpa pelindung pantai.'],
+          2020: [570, 1920, 'Kritis', 'Kombinasi abrasi, rob, dan penurunan muka tanah memperluas genangan di lahan budidaya.'],
+          2025: [705, 2340, 'Kritis', 'Perubahan garis pantai sangat signifikan; rehabilitasi mangrove dan pelindung pesisir sangat mendesak.']
+        },
+        causes: 'Gelombang Laut Jawa, penurunan muka tanah (land subsidence), hilangnya mangrove, dan dinamika muara.',
+        impacts: 'Penyusutan lahan tambak dan sawah pesisir, intrusi air payau, serta kerentanan dusun pesisir.'
+      },
+      {
+        id: 'cibuaya-batujaya-karawang',
+        name: 'Cibuaya–Batujaya, Kab. Karawang',
+        region: 'PANTURA',
         province: 'Jawa Barat',
         coords: [-5.985, 107.285],
+        bearingDeg: 0,
         history: {
-          1995: [95, 340, 'Sedang', 'Erosi mulai terjadi di bagian ujung tanjung dan tepi tambak pesisir utara Karawang–Bekasi.'],
-          2000: [165, 580, 'Sedang', 'Mundurnya garis pantai semakin terlihat akibat gelombang utara dan perubahan pasokan sedimen muara.'],
-          2005: [250, 860, 'Berat', 'Sejumlah tanggul tambak terluar tergerus dan beberapa bidang lahan budidaya mulai tergenang pasang.'],
-          2010: [355, 1220, 'Berat', 'Abrasi pesisir utara Karawang–Bekasi menekan permukiman pesisir dan tambak secara berkelanjutan.'],
-          2015: [475, 1620, 'Kritis', 'Garis pantai mundur tajam di titik-titik tanpa pelindung; sabuk mangrove terfragmentasi.'],
-          2020: [605, 2060, 'Kritis', 'Tekanan abrasi dan penurunan muka tanah memperluas area tambak tergenang dan memaksa pergeseran pematang.'],
-          2025: [740, 2520, 'Kritis', 'Perubahan garis pantai sangat signifikan; diperlukan rehabilitasi pesisir, struktur pelindung, dan adaptasi lahan.']
+          1995: [95, 340, 'Sedang', 'Gerusan awal terlihat pada tepian tambak dan muara sungai di pesisir utara Karawang.'],
+          2000: [165, 580, 'Sedang', 'Garis pantai mundur bertahap akibat gelombang barat-utara dan dinamika sedimen pesisir.'],
+          2005: [250, 860, 'Berat', 'Sejumlah pematang tambak terluar tergerus dan beberapa bidang lahan tergenang pasang.'],
+          2010: [355, 1220, 'Berat', 'Abrasi menekan kawasan tambak dan permukiman pesisir utara Karawang.'],
+          2015: [475, 1620, 'Kritis', 'Kemunduran garis pantai semakin tajam pada blok tambak yang kehilangan pelindung alami.'],
+          2020: [605, 2060, 'Kritis', 'Tekanan abrasi dan penurunan muka tanah memperluas area tambak tergenang pasang.'],
+          2025: [740, 2520, 'Kritis', 'Garis pantai mundur jauh; diperlukan penataan ruang pesisir, mangrove, dan struktur pelindung.']
         },
-        trajectory: 'Meningkat +645 Ha dari 95 Ha (1995) menjadi 740 Ha (2025) dengan kemunduran garis pantai mencapai kisaran 2,5 km.',
-        causes: 'Energi gelombang Laut Jawa, penurunan muka tanah lokal, alih fungsi mangrove, dan dinamika delta/muara.',
-        impacts: 'Penyusutan lahan tambak dan sawah pesisir, intrusi air asin, serta kerentanan dusun pesisir.'
+        causes: 'Gelombang Laut Jawa, penurunan muka tanah lokal, konversi mangrove, dan dinamika muara.',
+        impacts: 'Hilangnya area tambak budidaya, intrusi air asin ke lahan/sumur, dan tekanan sosial-ekonomi.'
       },
       {
-        id: 'subang-legonkulon',
-        name: 'Pesisir Legonkulon–Pusakanagara, Kab. Subang',
+        id: 'legonkulon-pusakanagara-subang',
+        name: 'Legonkulon–Pusakanagara, Kab. Subang',
         region: 'PANTURA',
-        subRegion: 'Pantura Barat',
         province: 'Jawa Barat',
         coords: [-6.178, 107.885],
+        bearingDeg: 352,
         history: {
-          1995: [55, 180, 'Rendah', 'Erosi terbatas pada titik-titik tertentu di sekitar muara dan tepi tambak saat gelombang musim barat.'],
-          2000: [92, 295, 'Sedang', 'Pematang tambak dan sempadan pantai mulai tergerus seiring berkurangnya vegetasi pelindung.'],
-          2005: [138, 430, 'Sedang', 'Garis pantai mundur di beberapa blok tambak pesisir utara Subang.'],
+          1995: [55, 180, 'Rendah', 'Erosi terbatas pada titik-titik tertentu di sekitar muara dan tepi tambak saat angin barat.'],
+          2000: [92, 295, 'Sedang', 'Pematang tambak dan sempadan pantai mulai tergerus seiring menipisnya vegetasi pesisir.'],
+          2005: [138, 430, 'Sedang', 'Garis pantai mundur pada beberapa blok tambak pesisir utara Subang.'],
           2010: [192, 590, 'Berat', 'Abrasi dan rob mulai mengganggu akses jalan pesisir dan lahan budidaya ikan/udang.'],
-          2015: [252, 770, 'Berat', 'Gelombang pasang dan erosi muara memperluas area terdampak pada segmen pantai terbuka.'],
-          2020: [320, 960, 'Kritis', 'Sejumlah petak tambak terluar hilang atau tergenang permanen akibat abrasi dan penurunan tanah.'],
-          2025: [395, 1180, 'Kritis', 'Tekanan abrasi berkelanjutan menuntut perlindungan garis pantai, mangrove, dan penataan kawasan pesisir.']
+          2015: [252, 770, 'Berat', 'Gelombang pasang dan erosi muara memperluas area terdampak pada pantai terbuka.'],
+          2020: [320, 960, 'Kritis', 'Sejumlah petak tambak terluar tergerus atau tergenang berulang akibat abrasi dan subsiden.'],
+          2025: [395, 1180, 'Kritis', 'Perlindungan garis pantai, rehabilitasi bakau, dan pengelolaan pesisir sangat dibutuhkan.']
         },
-        trajectory: 'Bertambah +340 Ha dari 55 Ha (1995) menjadi 395 Ha (2025) dengan tren pergeseran bibir pantai yang semakin jelas.',
-        causes: 'Gelombang Laut Jawa, dinamika sedimen muara sungai, penurunan muka tanah, dan berkurangnya bakau.',
-        impacts: 'Kerugian tambak, terganggunya jalur pesisir, dan pergeseran garis batas lahan.'
+        causes: 'Gelombang Laut Jawa, dinamika sedimen muara, penurunan muka tanah, dan berkurangnya bakau.',
+        impacts: 'Kerugian lahan tambak, terganggunya akses pesisir, dan pergeseran batas lahan.'
       },
       {
-        id: 'indramayu-eretan-losarang',
-        name: 'Pesisir Eretan–Kandanghaur–Losarang, Indramayu',
+        id: 'eretan-kandanghaur-indramayu',
+        name: 'Eretan–Kandanghaur, Kab. Indramayu',
         region: 'PANTURA',
-        subRegion: 'Pantura Barat',
         province: 'Jawa Barat',
         coords: [-6.318, 108.065],
+        bearingDeg: 345,
         history: {
-          1995: [70, 220, 'Rendah', 'Abrasi bersifat lokal di ruas pantai terbuka dan sekitar muara sungai saat musim angin barat.'],
-          2000: [120, 360, 'Sedang', 'Gerusan pantai mulai mengikis sempadan dan tepi tambak di sejumlah titik rawan.'],
-          2005: [180, 520, 'Sedang', 'Garis pantai mundur lebih jauh; beberapa titik tambak dan akses pesisir mulai terdampak.'],
-          2010: [255, 730, 'Berat', 'Abrasi dan rob semakin terasa di sekitar Eretan dan ruas jalan pesisir utara Indramayu.'],
+          1995: [70, 220, 'Rendah', 'Abrasi bersifat lokal di ruas pantai terbuka dan sekitar muara saat musim angin barat.'],
+          2000: [120, 360, 'Sedang', 'Gerusan pantai mulai mengikis sempadan dan tepi tambak pada titik-titik rawan.'],
+          2005: [180, 520, 'Sedang', 'Garis pantai mundur lebih jauh; sejumlah tambak dan akses pesisir mulai terdampak.'],
+          2010: [255, 730, 'Berat', 'Abrasi dan rob semakin terasa di sekitar Eretan dan ruas jalan pesisir utara.'],
           2015: [340, 980, 'Berat', 'Erosi menggerus tanggul tambak dan menekan kawasan permukiman/fasilitas dekat pantai.'],
-          2020: [445, 1280, 'Kritis', 'Garis pantai mundur tajam di segmen terbuka; kebutuhan krib/revetment dan sabuk hijau semakin mendesak.'],
-          2025: [560, 1590, 'Kritis', 'Akumulasi abrasi dan rob menekan infrastruktur pesisir, tambak, dan mata pencaharian nelayan/petambak.']
+          2020: [445, 1280, 'Kritis', 'Garis pantai mundur tajam di segmen terbuka; kebutuhan krib/revetment dan bakau mendesak.'],
+          2025: [560, 1590, 'Kritis', 'Akumulasi abrasi dan rob menekan jalan pesisir, tambak, serta aktivitas nelayan/petambak.']
         },
-        trajectory: 'Naik +490 Ha dari 70 Ha (1995) hingga 560 Ha (2025) dengan kemunduran garis pantai sekitar 1,6 km pada titik paling tergerus.',
-        causes: 'Gelombang angin barat-utara, arus sejajar pantai, dinamika muara, dan hilangnya sabuk vegetasi pantai.',
+        causes: 'Gelombang angin barat-utara, arus sejajar pantai, dinamika muara, dan hilangnya vegetasi pantai.',
         impacts: 'Terganggunya jalan pesisir dan tambak, kerusakan tanggul, serta kerentanan saat musim barat.'
       },
       {
-        id: 'cirebon-gebang-kapetak',
-        name: 'Pesisir Gebang–Pangenan, Kab. Cirebon',
+        id: 'gebang-pangenan-cirebon',
+        name: 'Gebang–Pangenan, Kab. Cirebon',
         region: 'PANTURA',
-        subRegion: 'Pantura Barat-Tengah',
         province: 'Jawa Barat',
         coords: [-6.782, 108.738],
+        bearingDeg: 25,
         history: {
           1995: [35, 110, 'Rendah', 'Erosi ringan terpantau di tepi muara dan sebagian petak tambak pesisir timur Cirebon.'],
           2000: [58, 180, 'Rendah', 'Gelombang pasang mulai menggerus sempadan tambak pada beberapa titik.'],
@@ -689,99 +667,113 @@
           2010: [120, 365, 'Sedang', 'Sejumlah tanggul tambak terluar mengalami erosi saat puncak angin barat.'],
           2015: [160, 480, 'Berat', 'Genangan pasang dan abrasi semakin menekan lahan budidaya dan akses pesisir.'],
           2020: [205, 610, 'Berat', 'Perlindungan pantai dan penataan tambak diperlukan untuk menahan laju kehilangan lahan.'],
-          2025: [255, 750, 'Berat', 'Kombinasi gelombang laut, pasang surut, dan penurunan tanah lokal terus menguji ketahanan pesisir.']
+          2025: [255, 750, 'Berat', 'Kombinasi gelombang laut, pasang surut, dan penurunan tanah lokal terus menekan pesisir.']
         },
-        trajectory: 'Meningkat +220 Ha dari 35 Ha (1995) menjadi 255 Ha (2025) dengan pola gerusan bertahap di kawasan tambak pesisir.',
         causes: 'Gelombang Laut Jawa, pasang surut, penurunan muka tanah lokal, dan alih fungsi lahan pesisir.',
-        impacts: 'Kerusakan pematang tambak, rob pesisir, dan penurunan hasil budidaya.'
+        impacts: 'Kerusakan pematang tambak, rob pesisir, dan penurunan produktivitas tambak.'
       },
       {
-        id: 'brebes-losari-bulakamba',
-        name: 'Pesisir Losari–Bulakamba–Wanasari, Kab. Brebes',
+        id: 'losari-bulakamba-brebes',
+        name: 'Losari–Bulakamba, Kab. Brebes',
         region: 'PANTURA',
-        subRegion: 'Pantura Tengah',
         province: 'Jawa Tengah',
         coords: [-6.828, 108.995],
+        bearingDeg: 10,
         history: {
           1995: [65, 210, 'Rendah', 'Erosi pesisir terjadi pada beberapa ruas tambak dan muara sungai di pesisir Brebes.'],
           2000: [115, 360, 'Sedang', 'Mundurnya garis pantai mulai terlihat di blok tambak tanpa pelindung alami.'],
           2005: [175, 540, 'Sedang', 'Gelombang utara dan rob menggerus tepian tambak serta jalur akses pesisir.'],
           2010: [248, 760, 'Berat', 'Abrasi dan genangan rob meluas di kawasan tambak dan permukiman pesisir Brebes.'],
-          2015: [330, 1010, 'Berat', 'Sejumlah daratan/tanggul tambak tergerus dan membutuhkan rehabilitasi mangrove serta struktur pantai.'],
-          2020: [425, 1300, 'Kritis', 'Tekanan abrasi, rob, dan penurunan muka tanah mempercepat perubahan garis pantai di segmen kritis.'],
-          2025: [530, 1620, 'Kritis', 'Perlu intervensi terpadu antara rehabilitasi sabuk hijau, pelindung pantai, dan pengelolaan air tanah.']
+          2015: [330, 1010, 'Berat', 'Sejumlah daratan/tanggul tambak tergerus dan membutuhkan mangrove serta struktur pantai.'],
+          2020: [425, 1300, 'Kritis', 'Tekanan abrasi, rob, dan penurunan muka tanah mempercepat perubahan garis pantai.'],
+          2025: [530, 1620, 'Kritis', 'Diperlukan intervensi terpadu rehabilitasi sabuk hijau, pelindung pantai, dan pengelolaan air tanah.']
         },
-        trajectory: 'Bertambah +465 Ha dari 65 Ha (1995) hingga 530 Ha (2025) seiring meningkatnya tekanan abrasi dan rob di Pantura Brebes.',
         causes: 'Gelombang Laut Jawa, penurunan muka tanah, berkurangnya mangrove, dan dinamika muara.',
         impacts: 'Hilangnya tambak dan daratan tepi pantai, genangan rob, serta beban ekonomi warga pesisir.'
       },
       {
-        id: 'pekalongan-degayu-kraton-simonet-tratebang',
-        name: 'Pesisir Pekalongan (Degayu–Kraton–Simonet–Tratebang)',
+        id: 'tegal-kramat-suradadi',
+        name: 'Pesisir Kramat–Suradadi, Kota & Kab. Tegal',
         region: 'PANTURA',
-        subRegion: 'Pantura Tengah',
+        province: 'Jawa Tengah',
+        coords: [-6.842, 109.235],
+        bearingDeg: 5,
+        history: {
+          1995: [36, 115, 'Rendah', 'Erosi ringan terjadi di tepi tambak dan beberapa titik muara saat angin barat.'],
+          2000: [64, 200, 'Sedang', 'Garis pantai bergeser perlahan pada ruas tambak dan pantai tanpa pelindung.'],
+          2005: [98, 305, 'Sedang', 'Abrasi dan rob mulai memengaruhi tepi tambak serta kawasan pesisir utara Tegal.'],
+          2010: [142, 435, 'Berat', 'Gelombang Laut Jawa dan pasang surut mengikis sempadan dan tanggul tambak.'],
+          2015: [192, 585, 'Berat', 'Genangan rob dan erosi pantai menekan lahan budidaya serta akses warga pesisir.'],
+          2020: [248, 750, 'Berat', 'Perlindungan garis pantai dan penataan kawasan pesisir menjadi prioritas di titik rawan.'],
+          2025: [310, 930, 'Kritis', 'Tekanan abrasi, rob, dan penurunan tanah lokal menuntut mitigasi pesisir berkelanjutan.']
+        },
+        causes: 'Gelombang Laut Jawa, pasang surut, dinamika muara, dan penurunan muka tanah lokal.',
+        impacts: 'Gerusan tambak dan sempadan pantai, rob pesisir, serta gangguan aktivitas nelayan/tambak.'
+      },
+      {
+        id: 'pekalongan-degayu-kraton',
+        name: 'Pekalongan (Degayu–Kraton–Tratebang)',
+        region: 'PANTURA',
         province: 'Jawa Tengah',
         coords: [-6.868, 109.678],
+        bearingDeg: 0,
         history: {
-          1995: [40, 125, 'Rendah', 'Erosi garis pantai dan rob awal mulai tampak di kawasan pesisir utara Pekalongan dengan cakupan terbatas.'],
+          1995: [40, 125, 'Rendah', 'Erosi garis pantai dan rob awal mulai tampak di pesisir utara Pekalongan dengan cakupan terbatas.'],
           2000: [72, 220, 'Sedang', 'Garis pantai mundur perlahan; sejumlah tambak dan bagian tepi permukiman mulai tergenang pasang.'],
-          2005: [115, 350, 'Sedang', 'Abrasi dan rob semakin nyata di sekitar muara dan kawasan pesisir padat (Degayu–Kraton).'],
-          2010: [168, 510, 'Berat', 'Interaksi penurunan muka tanah (land subsidence) dan gelombang laut mempercepat genangan serta erosi pantai.'],
-          2015: [228, 690, 'Berat', 'Kawasan permukiman pesisir, tambak, dan jalur lokal menghadapi tekanan abrasi serta rob yang berulang.'],
-          2020: [298, 900, 'Kritis', 'Garis pantai bergeser signifikan; tanggul laut, pompa/drainase, dan perlindungan pantai menjadi tulang punggung mitigasi.'],
-          2025: [375, 1140, 'Kritis', 'Zona terdampak abrasi-rob dan penurunan tanah menuntut pengendalian subsiden, tanggul terpadu, serta adaptasi kawasan pesisir.']
+          2005: [115, 350, 'Sedang', 'Abrasi dan rob semakin nyata di sekitar muara dan kawasan pesisir padat.'],
+          2010: [168, 510, 'Berat', 'Interaksi penurunan muka tanah dan gelombang laut mempercepat genangan serta erosi pantai.'],
+          2015: [228, 690, 'Berat', 'Kawasan permukiman pesisir, tambak, dan jalur lokal menghadapi tekanan abrasi serta rob berulang.'],
+          2020: [298, 900, 'Kritis', 'Garis pantai bergeser signifikan; tanggul laut, drainase/pompa, dan pelindung pantai krusial.'],
+          2025: [375, 1140, 'Kritis', 'Zona terdampak abrasi-rob dan penurunan tanah menuntut pengendalian subsiden serta adaptasi kawasan.']
         },
-        trajectory: 'Meningkat +335 Ha dari 40 Ha (1995) menjadi 375 Ha (2025), sangat dipengaruhi gabungan abrasi pesisir dan penurunan muka tanah.',
-        causes: 'Penurunan muka tanah (land subsidence), gelombang & pasang surut Laut Jawa, serta kepadatan lahan pesisir.',
-        impacts: 'Genangan permukiman dan tambak, kerusakan infrastruktur pesisir, serta relokasi/adaptasi warga di zona rawan.'
+        causes: 'Penurunan muka tanah (land subsidence), gelombang & pasang surut Laut Jawa, dan kepadatan lahan pesisir.',
+        impacts: 'Genangan permukiman dan tambak, kerusakan infrastruktur pesisir, serta adaptasi/relokasi warga.'
       },
       {
-        id: 'demak-sayung-semarang-utara',
-        name: 'Pesisir Sayung–Demak & Pesisir Utara Semarang',
+        id: 'sayung-demak-semarang',
+        name: 'Sayung–Demak & Pesisir Utara Semarang',
         region: 'PANTURA',
-        subRegion: 'Pantura Tengah',
         province: 'Jawa Tengah',
         coords: [-6.892, 110.525],
+        bearingDeg: 350,
         history: {
-          1995: [160, 520, 'Sedang', 'Abrasi mulai menggerus pesisir Sayung–Demak dan tepi tambak setelah berkurangnya sabuk mangrove.'],
+          1995: [160, 520, 'Sedang', 'Abrasi mulai menggerus pesisir Sayung–Demak dan tepi tambak setelah berkurangnya bakau.'],
           2000: [295, 980, 'Berat', 'Garis pantai mundur cepat; sejumlah lahan tambak dan sawah di pesisir Demak mulai tenggelam.'],
-          2005: [470, 1560, 'Kritis', 'Abrasi hebat dan rob menggerus daratan pesisir serta memaksa sebagian warga bergeser ke daratan lebih dalam.'],
-          2010: [680, 2240, 'Kritis', 'Beberapa dusun pesisir kehilangan daratan; tambak dan akses jalan terendam akibat abrasi dan penurunan tanah.'],
-          2015: [920, 3020, 'Kritis', 'Perubahan garis pantai sangat mencolok; upaya penanaman mangrove dan struktur pemecah gelombang terus diperluas.'],
+          2005: [470, 1560, 'Kritis', 'Abrasi hebat dan rob menggerus daratan pesisir serta memaksa warga bergeser ke daratan dalam.'],
+          2010: [680, 2240, 'Kritis', 'Beberapa dusun pesisir kehilangan daratan; tambak dan jalan terendam akibat abrasi & subsiden.'],
+          2015: [920, 3020, 'Kritis', 'Perubahan garis pantai sangat mencolok; penanaman mangrove dan pemecah gelombang diperluas.'],
           2020: [1190, 3860, 'Kritis', 'Akumulasi erosi dan penurunan muka tanah menjangkau wilayah luas di pesisir Demak–Semarang.'],
-          2025: [1490, 4650, 'Kritis', 'Salah satu episentrum abrasi terparah di Jawa: garis pantai mundur berkilometer-kilometer, mengubah lanskap pesisir dan kehidupan warga.']
+          2025: [1490, 4650, 'Kritis', 'Salah satu episentrum abrasi terparah di Jawa: garis pantai mundur berkilometer-kilometer.']
         },
-        trajectory: 'Lonjakan terbesar dalam dataset: dari 160 Ha (1995) menjadi 1.490 Ha (+1.330 Ha dalam 30 tahun) dengan kemunduran garis pantai ~4,65 km.',
-        causes: 'Penurunan muka tanah tajam, gelombang Laut Jawa, hilangnya hutan bakau, dan dinamika sedimen pesisir.',
-        impacts: 'Hilangnya dusun dan lahan tambak/sawah, perubahan garis pantai drastis, serta dislokasi sosial-ekonomi.'
+        causes: 'Penurunan muka tanah tajam, gelombang Laut Jawa, hilangnya sabuk mangrove, dan dinamika sedimen.',
+        impacts: 'Hilangnya dusun dan lahan tambak/sawah, perubahan garis pantai drastis, serta dislokasi warga.'
       },
       {
-        id: 'jepara-pesisir-utara-barat',
-        name: 'Pesisir Kedung–Mlonggo–Keling, Kab. Jepara',
+        id: 'kedung-mlonggo-jepara',
+        name: 'Kedung–Mlonggo, Kab. Jepara',
         region: 'PANTURA',
-        subRegion: 'Pantura Tengah-Timur',
         province: 'Jawa Tengah',
         coords: [-6.585, 110.668],
+        bearingDeg: 295,
         history: {
-          1995: [38, 120, 'Rendah', 'Erosi ringan terjadi di beberapa titik pantai berpasir/karang dan muara saat angin barat menguat.'],
+          1995: [38, 120, 'Rendah', 'Erosi ringan terjadi di beberapa titik pantai berpasir/karang dan muara saat angin barat.'],
           2000: [62, 195, 'Rendah', 'Sebagian sempadan pantai dan tepi lahan pesisir mengalami gerusan musiman.'],
           2005: [92, 285, 'Sedang', 'Abrasi mulai menggerus beberapa ruas pantai dan kawasan pesisir rendah di Jepara.'],
           2010: [128, 390, 'Sedang', 'Gelombang barat dan dinamika arus pesisir memperluas titik erosi pantai.'],
-          2015: [168, 505, 'Berat', 'Sempadan pantai, akses nelayan, dan beberapa titik tambak/lahan usaha mengalami tekanan erosi.'],
+          2015: [168, 505, 'Berat', 'Sempadan pantai, akses nelayan, dan beberapa titik tambak/lahan usaha tertekan erosi.'],
           2020: [212, 635, 'Berat', 'Perlindungan garis pantai dan rehabilitasi vegetasi pantai diperlukan di segmen rawan.'],
-          2025: [260, 770, 'Berat', 'Abrasi berlanjut pada segmen pantai terbuka saat musim angin barat sehingga membutuhkan mitigasi berkelanjutan.']
+          2025: [260, 770, 'Berat', 'Abrasi berlanjut pada segmen pantai terbuka saat musim barat sehingga perlu mitigasi lanjutan.']
         },
-        trajectory: 'Naik +222 Ha dari 38 Ha (1995) menjadi 260 Ha (2025) dengan variasi morfologi pantai berpasir, muara, dan batuan.',
         causes: 'Gelombang angin barat Laut Jawa, arus sejajar pantai, dan perubahan penutup vegetasi sempadan.',
         impacts: 'Pengikisan garis pantai, gangguan tambatan perahu/akses nelayan, dan erosi sempadan.'
       },
       {
-        id: 'rembang-kaliori-sluke',
-        name: 'Pesisir Kaliori–Rembang–Sluke, Kab. Rembang',
+        id: 'kaliori-rembang-sluke',
+        name: 'Kaliori–Rembang–Sluke, Kab. Rembang',
         region: 'PANTURA',
-        subRegion: 'Pantura Timur',
         province: 'Jawa Tengah',
         coords: [-6.705, 111.355],
+        bearingDeg: 15,
         history: {
           1995: [32, 100, 'Rendah', 'Erosi pantai terbatas pada titik-titik tertentu di tepi tambak dan muara sungai.'],
           2000: [55, 170, 'Rendah', 'Gelombang utara mulai menggerus sebagian pematang tambak dan tepi pantai.'],
@@ -789,221 +781,210 @@
           2010: [118, 355, 'Sedang', 'Garis pantai mundur lebih jelas pada segmen tanpa pelindung pantai.'],
           2015: [156, 465, 'Berat', 'Erosi pantai dan rob berdampak pada tambak, jalan pesisir, dan sempadan pantai.'],
           2020: [198, 590, 'Berat', 'Kebutuhan pelindung pantai dan sabuk hijau semakin terasa pada segmen rawan Rembang.'],
-          2025: [245, 720, 'Berat', 'Tekanan gelombang Laut Jawa dan pasang surut menuntut perlindungan pesisir yang konsisten.']
+          2025: [245, 720, 'Berat', 'Tekanan gelombang Laut Jawa dan pasang surut menuntut perlindungan pesisir konsisten.']
         },
-        trajectory: 'Bertambah +213 Ha dari 32 Ha (1995) menjadi 245 Ha (2025) di sepanjang koridor pesisir utara Rembang.',
-        causes: 'Gelombang Laut Jawa, dinamika sedimen muara, serta berkurangnya vegetasi pelindung pantai.',
-        impacts: 'Kerusakan tambak dan tepi jalan pesisir, serta penyempitan sempadan pantai.'
+        causes: 'Gelombang Laut Jawa, dinamika sedimen muara, dan berkurangnya vegetasi pelindung pantai.',
+        impacts: 'Kerusakan tambak dan tepi jalan pesisir serta penyempitan sempadan pantai.'
       },
       {
-        id: 'tuban-jenu-palang',
-        name: 'Pesisir Jenu–Tuban–Palang, Kab. Tuban',
+        id: 'jenu-tuban-palang',
+        name: 'Jenu–Tuban–Palang, Kab. Tuban',
         region: 'PANTURA',
-        subRegion: 'Pantura Timur',
         province: 'Jawa Timur',
         coords: [-6.895, 112.065],
+        bearingDeg: 10,
         history: {
-          1995: [42, 130, 'Rendah', 'Erosi pantai bersifat lokal pada beberapa ruas pantai dan sekitar muara saat gelombang utara menguat.'],
-          2000: [70, 215, 'Rendah', 'Mundurnya garis pantai mulai terpantau pada segmen pantai berpasir/muara yang terbuka.'],
-          2005: [104, 315, 'Sedang', 'Abrasi mengikis sebagian sempadan pantai dan fasilitas pesisir pada musim gelombang tinggi.'],
-          2010: [144, 430, 'Sedang', 'Titik-titik erosi pantai bertambah seiring dinamika arus sejajar pantai dan gelombang utara.'],
+          1995: [42, 130, 'Rendah', 'Erosi pantai bersifat lokal pada beberapa ruas pantai dan sekitar muara saat gelombang utara.'],
+          2000: [70, 215, 'Rendah', 'Mundurnya garis pantai mulai terpantau pada segmen pantai berpasir/muara terbuka.'],
+          2005: [104, 315, 'Sedang', 'Abrasi mengikis sebagian sempadan pantai dan fasilitas pesisir pada gelombang tinggi.'],
+          2010: [144, 430, 'Sedang', 'Titik-titik erosi pantai bertambah seiring arus sejajar pantai dan gelombang utara.'],
           2015: [190, 560, 'Berat', 'Ruas jalan pesisir, lahan budidaya, dan kawasan dekat pantai menghadapi gerusan berulang.'],
-          2020: [240, 700, 'Berat', 'Perlindungan pantai dan pengelolaan sempadan menjadi penting untuk menjaga stabilitas garis pantai.'],
-          2025: [295, 855, 'Berat', 'Abrasi pesisir Tuban terus menekan sempadan pantai dan infrastruktur pesisir pada puncak gelombang.']
+          2020: [240, 700, 'Berat', 'Perlindungan pantai dan pengelolaan sempadan penting untuk stabilitas garis pantai.'],
+          2025: [295, 855, 'Berat', 'Abrasi pesisir Tuban terus menekan sempadan pantai dan infrastruktur pesisir.']
         },
-        trajectory: 'Meningkat +253 Ha dari 42 Ha (1995) menjadi 295 Ha (2025) di pesisir utara Jawa Timur.',
         causes: 'Gelombang Laut Jawa, arus sejajar pantai, dan dinamika angkutan sedimen pesisir.',
-        impacts: 'Erosi sempadan dan tepi jalan pesisir, serta gangguan aktivitas nelayan/tambak.'
+        impacts: 'Erosi sempadan dan tepi jalan pesisir serta gangguan aktivitas nelayan/tambak.'
       },
       {
-        id: 'gresik-ujungpangkah-manyar',
-        name: 'Pesisir Ujungpangkah–Manyar, Kab. Gresik',
+        id: 'ujungpangkah-manyar-gresik',
+        name: 'Ujungpangkah–Manyar, Kab. Gresik',
         region: 'PANTURA',
-        subRegion: 'Pantura Timur / Selat Madura',
         province: 'Jawa Timur',
         coords: [-6.882, 112.555],
+        bearingDeg: 20,
         history: {
-          1995: [60, 190, 'Rendah', 'Erosi tepi tambak dan muara Bengawan Solo/saluran pesisir mulai terlihat pada beberapa titik.'],
-          2000: [102, 315, 'Sedang', 'Konversi lahan pesisir dan dinamika muara memicu gerusan di kawasan tambak terluar.'],
-          2005: [152, 465, 'Sedang', 'Abrasi dan rob menggerus sebagian pematang tambak dan jalur akses pesisir Gresik.'],
-          2010: [212, 640, 'Berat', 'Perubahan garis pantai dan genangan pasang meluas di segmen tambak pesisir utara Gresik.'],
-          2015: [280, 840, 'Berat', 'Kombinasi abrasi, rob, dan penurunan muka tanah menekan lahan budidaya dan kawasan pesisir.'],
-          2020: [355, 1050, 'Kritis', 'Sejumlah petak tambak terluar tergerus dan membutuhkan rehabilitasi mangrove serta tanggul/pelindung.'],
-          2025: [435, 1280, 'Kritis', 'Akumulasi abrasi dan rob menuntut pengelolaan terpadu kawasan tambak, muara, dan penurunan tanah.']
+          1995: [60, 190, 'Rendah', 'Erosi tepi tambak dan muara/saluran pesisir mulai terlihat pada beberapa titik Gresik.'],
+          2000: [102, 315, 'Sedang', 'Konversi lahan pesisir dan dinamika muara memicu gerusan di tambak terluar.'],
+          2005: [152, 465, 'Sedang', 'Abrasi dan rob menggerus sebagian pematang tambak dan akses pesisir Gresik.'],
+          2010: [212, 640, 'Berat', 'Perubahan garis pantai dan genangan pasang meluas di segmen tambak pesisir Gresik.'],
+          2015: [280, 840, 'Berat', 'Kombinasi abrasi, rob, dan penurunan muka tanah menekan lahan budidaya pesisir.'],
+          2020: [355, 1050, 'Kritis', 'Sejumlah petak tambak terluar tergerus dan perlu rehabilitasi mangrove serta pelindung.'],
+          2025: [435, 1280, 'Kritis', 'Akumulasi abrasi dan rob menuntut pengelolaan terpadu kawasan tambak, muara, dan subsiden.']
         },
-        trajectory: 'Bertambah +375 Ha dari 60 Ha (1995) hingga 435 Ha (2025) di kawasan pesisir dan muara Gresik.',
-        causes: 'Dinamika muara & sedimentasi, gelombang laut, penurunan muka tanah lokal, dan perubahan tutupan mangrove.',
+        causes: 'Dinamika muara & sedimentasi, gelombang laut, penurunan muka tanah lokal, dan perubahan bakau.',
         impacts: 'Penyusutan lahan tambak, genangan pasang, dan perubahan bentuk garis pantai.'
       },
       {
-        id: 'sidoarjo-sedati-jabon',
-        name: 'Pesisir Sedati–Jabón, Kab. Sidoarjo',
+        id: 'sedati-jabon-sidoarjo',
+        name: 'Sedati–Jabón, Kab. Sidoarjo',
         region: 'PANTURA',
-        subRegion: 'Selat Madura / Timur',
         province: 'Jawa Timur',
         coords: [-7.415, 112.835],
+        bearingDeg: 85,
         history: {
-          1995: [48, 155, 'Rendah', 'Erosi ringan terjadi di tepian tambak pesisir timur Sidoarjo saat pasang tinggi dan angin laut.'],
+          1995: [48, 155, 'Rendah', 'Erosi ringan terjadi di tepian tambak pesisir timur Sidoarjo saat pasang tinggi.'],
           2000: [82, 260, 'Sedang', 'Sebagian tepi tambak dan sempadan pantai mengalami gerusan bertahap.'],
           2005: [122, 380, 'Sedang', 'Abrasi dan genangan rob mulai memengaruhi kawasan tambak pesisir Sidoarjo.'],
           2010: [170, 520, 'Berat', 'Garis pantai mundur di beberapa blok tambak dan titik muara saluran pesisir.'],
-          2015: [225, 680, 'Berat', 'Tekanan abrasi dan penurunan muka tanah pesisir memperluas area terdampak genangan/erosi.'],
-          2020: [285, 850, 'Berat', 'Perlindungan pematang tambak dan sabuk bakau menjadi krusial di zona pesisir timur.'],
-          2025: [350, 1040, 'Kritis', 'Akumulasi erosi tepi tambak dan rob menuntut penguatan sabuk hijau serta pengelolaan pesisir berkelanjutan.']
+          2015: [225, 680, 'Berat', 'Tekanan abrasi dan penurunan muka tanah pesisir memperluas area terdampak.'],
+          2020: [285, 850, 'Berat', 'Perlindungan pematang tambak dan sabuk bakau menjadi krusial di pesisir timur.'],
+          2025: [350, 1040, 'Kritis', 'Akumulasi erosi tepi tambak dan rob menuntut penguatan sabuk hijau dan pengelolaan pesisir.']
         },
-        trajectory: 'Naik +302 Ha dari 48 Ha (1995) menjadi 350 Ha (2025) di kawasan pesisir timur Sidoarjo.',
-        causes: 'Pasang surut & gelombang Selat Madura, penurunan muka tanah lokal, serta dinamika tambak/muara.',
+        causes: 'Pasang surut & gelombang Selat Madura, penurunan muka tanah lokal, dan dinamika tambak/muara.',
         impacts: 'Hilangnya sebagian lahan tambak dan peningkatan risiko genangan pesisir.'
       },
       {
-        id: 'pasuruan-lekok-nguling',
-        name: 'Pesisir Lekok–Nguling, Kab. Pasuruan',
+        id: 'lekok-nguling-pasuruan',
+        name: 'Lekok–Nguling, Kab. Pasuruan',
         region: 'PANTURA',
-        subRegion: 'Selat Madura / Timur',
         province: 'Jawa Timur',
         coords: [-7.658, 112.985],
+        bearingDeg: 25,
         history: {
-          1995: [28, 90, 'Rendah', 'Erosi terbatas pada titik-titik tertentu di tepi tambak dan sempadan pantai Pasuruan.'],
-          2000: [48, 150, 'Rendah', 'Gerusan ringan terpantau saat gelombang Selat Madura menguat pada musim tertentu.'],
+          1995: [28, 90, 'Rendah', 'Erosi terbatas pada titik tertentu di tepi tambak dan sempadan pantai Pasuruan.'],
+          2000: [48, 150, 'Rendah', 'Gerusan ringan terpantau saat gelombang Selat Madura menguat musiman.'],
           2005: [72, 225, 'Sedang', 'Sebagian tepi tambak dan jalur pesisir mengalami abrasi musiman.'],
           2010: [100, 310, 'Sedang', 'Titik erosi pantai bertambah dan memengaruhi sempadan budidaya pesisir.'],
           2015: [132, 405, 'Sedang', 'Abrasi dan rob mulai memerlukan perhatian lebih pada ruas pantai rawan.'],
-          2020: [168, 510, 'Berat', 'Sempadan pantai dan tambak terluar mengalami tekanan erosi yang lebih konsisten.'],
+          2020: [168, 510, 'Berat', 'Sempadan pantai dan tambak terluar mengalami tekanan erosi lebih konsisten.'],
           2025: [208, 625, 'Berat', 'Perlindungan pantai dan vegetasi pesisir dibutuhkan untuk meredam erosi lanjutan.']
         },
-        trajectory: 'Bertambah +180 Ha dari 28 Ha (1995) menjadi 208 Ha (2025) di sepanjang pesisir utara Pasuruan.',
         causes: 'Gelombang & pasang surut Selat Madura, dinamika muara, dan perubahan vegetasi pantai.',
         impacts: 'Pengikisan tepi tambak dan sempadan pantai serta gangguan akses lokal.'
       },
       {
-        id: 'probolinggo-paiton-kraksaan',
-        name: 'Pesisir Kraksaan–Paiton, Kab. Probolinggo',
+        id: 'kraksaan-paiton-probolinggo',
+        name: 'Kraksaan–Paiton, Kab. Probolinggo',
         region: 'PANTURA',
-        subRegion: 'Selat Madura / Timur',
         province: 'Jawa Timur',
         coords: [-7.728, 113.435],
+        bearingDeg: 15,
         history: {
-          1995: [24, 80, 'Rendah', 'Erosi ringan bersifat lokal di beberapa ruas pantai dan sekitar muara sungai kecil.'],
+          1995: [24, 80, 'Rendah', 'Erosi ringan bersifat lokal di beberapa ruas pantai dan sekitar muara kecil.'],
           2000: [42, 135, 'Rendah', 'Garis pantai relatif stabil kecuali pada titik muara dan sempadan sempit.'],
-          2005: [64, 200, 'Sedang', 'Gelombang Selat Madura mulai mengikis beberapa ruas pantai berpasir/kerikil dan sempadan.'],
+          2005: [64, 200, 'Sedang', 'Gelombang Selat Madura mulai mengikis beberapa ruas pantai dan sempadan.'],
           2010: [90, 275, 'Sedang', 'Abrasi terpantau pada segmen pantai terbuka saat musim angin tertentu.'],
-          2015: [120, 360, 'Sedang', 'Sempadan pantai dan sebagian lahan/fasilitas tepi laut memerlukan perlindungan.'],
-          2020: [154, 455, 'Berat', 'Erosi pantai semakin terlihat di titik-titik dengan sempadan sempit dan gelombang kuat.'],
+          2015: [120, 360, 'Sedang', 'Sempadan pantai dan sebagian lahan/fasilitas tepi laut perlu perlindungan.'],
+          2020: [154, 455, 'Berat', 'Erosi pantai semakin terlihat di titik dengan sempadan sempit dan gelombang kuat.'],
           2025: [192, 560, 'Berat', 'Penguatan sempadan dan pelindung pantai diperlukan untuk menjaga stabilitas garis pantai.']
         },
-        trajectory: 'Naik +168 Ha dari 24 Ha (1995) menjadi 192 Ha (2025) di pesisir timur Probolinggo.',
         causes: 'Gelombang Selat Madura, arus pantai, dan dinamika muara sungai.',
         impacts: 'Pengikisan sempadan pantai dan kerentanan infrastruktur dekat bibir pantai.'
       },
       {
-        id: 'pangandaran-pesisir-selatan',
-        name: 'Pesisir Pangandaran–Kalipucang, Kab. Pangandaran',
+        id: 'pangandaran-kalipucang',
+        name: 'Pangandaran–Kalipucang, Kab. Pangandaran',
         region: 'PANSELA',
-        subRegion: 'Pansela Barat',
         province: 'Jawa Barat',
         coords: [-7.692, 108.655],
+        bearingDeg: 185,
         history: {
-          1995: [26, 75, 'Rendah', 'Erosi bersifat lokal pada ruas pantai berpasir dan sekitar muara saat swell Samudra Hindia datang.'],
+          1995: [26, 75, 'Rendah', 'Erosi bersifat lokal pada pantai berpasir dan sekitar muara saat swell Samudra Hindia.'],
           2000: [45, 125, 'Rendah', 'Sebagian sempadan pantai mengalami gerusan musiman akibat gelombang selatan.'],
-          2005: [68, 185, 'Sedang', 'Gelombang tinggi Samudra Hindia mengikis beberapa ruas pantai dan kawasan pesisir.'],
+          2005: [68, 185, 'Sedang', 'Gelombang tinggi Samudra Hindia mengikis beberapa ruas pantai dan sempadan.'],
           2010: [95, 255, 'Sedang', 'Dinamika muara dan gelombang selatan memperluas area erosi sempadan pantai.'],
           2015: [126, 335, 'Sedang', 'Perlindungan sempadan dan vegetasi pantai menjadi perhatian utama di segmen rawan.'],
-          2020: [162, 425, 'Berat', 'Gelombang energi tinggi Samudra Hindia mempercepat gerusan pada titik pantai terbuka.'],
-          2025: [202, 520, 'Berat', 'Pengelolaan sempadan pantai, vegetasi pelindung, dan adaptasi pesisir sangat diperlukan.']
+          2020: [162, 425, 'Berat', 'Gelombang energi tinggi Samudra Hindia mempercepat gerusan pada titik terbuka.'],
+          2025: [202, 520, 'Berat', 'Pengelolaan sempadan pantai, vegetasi pelindung, dan adaptasi pesisir diperlukan.']
         },
-        trajectory: 'Bertambah +176 Ha dari 26 Ha (1995) menjadi 202 Ha (2025) di pesisir selatan Jawa Barat bagian timur.',
         causes: 'Gelombang & swell Samudra Hindia, arus sejajar pantai, dan dinamika muara.',
-        impacts: 'Mundurnya garis pantai berpasir, pengikisan sempadan, dan tekanan pada ruang pesisir.'
+        impacts: 'Mundurnya garis pantai berpasir, pengikisan sempadan, dan tekanan ruang pesisir.'
       },
       {
-        id: 'cilacap-pesisir-selatan',
-        name: 'Pesisir Cilacap Selatan–Karangkandri',
+        id: 'cilacap-selatan-karangkandri',
+        name: 'Cilacap Selatan–Karangkandri',
         region: 'PANSELA',
-        subRegion: 'Pansela Tengah-Barat',
         province: 'Jawa Tengah',
         coords: [-7.732, 109.045],
+        bearingDeg: 175,
         history: {
-          1995: [34, 95, 'Rendah', 'Erosi terjadi pada titik-titik tertentu di pantai selatan Cilacap akibat gelombang Samudra Hindia.'],
-          2000: [58, 160, 'Rendah', 'Gerusan gelombang selatan mulai memengaruhi sebagian bantaran pantai dan sempadan.'],
-          2005: [88, 235, 'Sedang', 'Abrasi pantai selatan mengikis ruas sempadan dan lahan pesisir pada musim gelombang tinggi.'],
+          1995: [34, 95, 'Rendah', 'Erosi terjadi pada titik tertentu di pantai selatan Cilacap akibat gelombang Hindia.'],
+          2000: [58, 160, 'Rendah', 'Gerusan gelombang selatan mulai memengaruhi sebagian bantaran dan sempadan.'],
+          2005: [88, 235, 'Sedang', 'Abrasi pantai selatan mengikis ruas sempadan dan lahan pesisir saat gelombang tinggi.'],
           2010: [124, 325, 'Sedang', 'Gelombang tinggi dan arus pantai memperluas zona rawan abrasi di beberapa segmen.'],
-          2015: [165, 425, 'Berat', 'Perlindungan pantai dan vegetasi penahan gelombang diperlukan pada titik-titik rawan.'],
+          2015: [165, 425, 'Berat', 'Perlindungan pantai dan vegetasi penahan gelombang diperlukan pada titik rawan.'],
           2020: [212, 540, 'Berat', 'Tekanan gelombang Samudra Hindia terus menguji ketahanan sempadan pantai Cilacap.'],
-          2025: [265, 665, 'Berat', 'Diperlukan pemantauan garis pantai, perlindungan sempadan, dan mitigasi gelombang tinggi berkelanjutan.']
+          2025: [265, 665, 'Berat', 'Diperlukan pemantauan garis pantai, perlindungan sempadan, dan mitigasi berkelanjutan.']
         },
-        trajectory: 'Naik +231 Ha dari 34 Ha (1995) menjadi 265 Ha (2025) di pesisir selatan Cilacap.',
-        causes: 'Gelombang energi tinggi Samudra Hindia, arus sejajar pantai, dan dinamika sedimen pesisir.',
+        causes: 'Gelombang energi tinggi Samudra Hindia, arus sejajar pantai, dan dinamika sedimen.',
         impacts: 'Pengikisan sempadan pantai, erosi tebing/bantaran, dan kerentanan infrastruktur pesisir.'
       },
       {
-        id: 'kebumen-ayah-petanahan',
-        name: 'Pesisir Ayah–Puring–Petanahan, Kab. Kebumen',
+        id: 'ayah-puring-petanahan-kebumen',
+        name: 'Ayah–Puring–Petanahan, Kab. Kebumen',
         region: 'PANSELA',
-        subRegion: 'Pansela Tengah',
         province: 'Jawa Tengah',
         coords: [-7.715, 109.525],
+        bearingDeg: 180,
         history: {
-          1995: [30, 85, 'Rendah', 'Erosi pantai bersifat sporadis pada pantai berpasir dan sekitar muara saat gelombang selatan kuat.'],
+          1995: [30, 85, 'Rendah', 'Erosi pantai bersifat sporadis pada pantai berpasir dan sekitar muara saat gelombang kuat.'],
           2000: [52, 145, 'Rendah', 'Sebagian bantaran pantai berpasir dan vegetasi pesisir mulai tergerus gelombang.'],
           2005: [78, 215, 'Sedang', 'Abrasi dan rob mulai menekan sempadan pantai serta sebagian lahan pesisir Kebumen.'],
           2010: [110, 295, 'Sedang', 'Gelombang tinggi Samudra Hindia memperluas gerusan pada segmen pantai terbuka.'],
           2015: [148, 390, 'Berat', 'Perlindungan gumuk/vegetasi pantai dan sempadan selatan menjadi semakin penting.'],
-          2020: [192, 495, 'Berat', 'Garis pantai di beberapa titik mundur lebih nyata akibat gelombang selatan dan dinamika muara.'],
-          2025: [240, 610, 'Berat', 'Diperlukan penjagaan vegetasi pesisir, sempadan pantai, dan mitigasi erosi berkelanjutan.']
+          2020: [192, 495, 'Berat', 'Garis pantai di beberapa titik mundur lebih nyata akibat gelombang selatan & muara.'],
+          2025: [240, 610, 'Berat', 'Diperlukan penjagaan vegetasi pesisir, sempadan pantai, dan mitigasi erosi.']
         },
-        trajectory: 'Bertambah +210 Ha dari 30 Ha (1995) menjadi 240 Ha (2025) di sepanjang pesisir selatan Kebumen.',
-        causes: 'Gelombang Samudra Hindia, arus pantai, dinamika muara, dan perubahan penutup vegetasi.',
+        causes: 'Gelombang Samudra Hindia, arus pantai, dinamika muara, dan perubahan vegetasi.',
         impacts: 'Pengikisan lahan pesisir/pertanian dekat pantai dan penyempitan sempadan.'
       },
       {
-        id: 'kulon-progo-glagah-trisik',
-        name: 'Pesisir Glagah–Trisik, Kab. Kulon Progo',
+        id: 'glagah-trisik-kulonprogo',
+        name: 'Glagah–Trisik, Kab. Kulon Progo',
         region: 'PANSELA',
-        subRegion: 'Pansela Tengah (DIY)',
         province: 'DI Yogyakarta',
         coords: [-7.912, 110.075],
+        bearingDeg: 182,
         history: {
           1995: [28, 80, 'Rendah', 'Erosi lokal terjadi di sekitar muara sungai dan tepi pantai berpasir saat gelombang tinggi.'],
           2000: [48, 135, 'Rendah', 'Dinamika muara dan gelombang selatan mengikis sebagian sempadan pantai.'],
           2005: [74, 200, 'Sedang', 'Abrasi mulai menekan lahan budidaya/pertanian pesisir dan sempadan pantai.'],
           2010: [105, 275, 'Sedang', 'Gelombang Samudra Hindia memicu gerusan di segmen pantai berpasir lepas.'],
-          2015: [140, 360, 'Berat', 'Perubahan garis pantai dan dinamika muara menuntut perlindungan sempadan yang lebih kuat.'],
-          2020: [180, 455, 'Berat', 'Tekanan gelombang selatan dan perubahan suplai sedimen memengaruhi garis pantai pesisir.'],
+          2015: [140, 360, 'Berat', 'Perubahan garis pantai dan dinamika muara menuntut perlindungan sempadan lebih kuat.'],
+          2020: [180, 455, 'Berat', 'Tekanan gelombang selatan dan perubahan suplai sedimen memengaruhi garis pantai.'],
           2025: [225, 560, 'Berat', 'Pengelolaan sempadan pantai, vegetasi pelindung, dan dinamika muara terus diperlukan.']
         },
-        trajectory: 'Meningkat +197 Ha dari 28 Ha (1995) menjadi 225 Ha (2025) di pesisir selatan Kulon Progo.',
         causes: 'Gelombang Samudra Hindia, dinamika muara sungai, dan arus pantai selatan.',
         impacts: 'Pengikisan lahan pesisir, perubahan alur muara/bantaran, dan kerentanan tepi pantai.'
       },
       {
-        id: 'bantul-samas-parangtritis',
-        name: 'Pesisir Samas–Srandakan–Parangtritis, Kab. Bantul',
+        id: 'samas-parangtritis-bantul',
+        name: 'Samas–Parangtritis, Kab. Bantul',
         region: 'PANSELA',
-        subRegion: 'Pansela Tengah (DIY)',
         province: 'DI Yogyakarta',
         coords: [-7.998, 110.255],
+        bearingDeg: 175,
         history: {
-          1995: [25, 70, 'Rendah', 'Erosi pantai bersifat musiman di sekitar muara dan ruas pantai berpasir saat gelombang besar.'],
+          1995: [25, 70, 'Rendah', 'Erosi pantai bersifat musiman di sekitar muara dan ruas berpasir saat gelombang besar.'],
           2000: [44, 120, 'Rendah', 'Gelombang selatan mulai mengikis sebagian sempadan dan bantaran pantai berpasir.'],
           2005: [68, 180, 'Sedang', 'Abrasi menggerus sejumlah titik pantai berpasir/gumuk dan akses pesisir selatan.'],
           2010: [96, 250, 'Sedang', 'Swell Samudra Hindia dan arus pantai memperluas area gerusan sempadan.'],
           2015: [128, 330, 'Sedang', 'Perlindungan sempadan pantai dan vegetasi pesisir diperlukan pada segmen terbuka.'],
-          2020: [165, 420, 'Berat', 'Gelombang tinggi selatan memicu pengikisan lebih nyata di titik-titik rawan Bantul.'],
-          2025: [206, 515, 'Berat', 'Penjagaan sempadan pantai, vegetasi gumuk/cemara laut, dan mitigasi gelombang sangat relevan.']
+          2020: [165, 420, 'Berat', 'Gelombang tinggi selatan memicu pengikisan lebih nyata di titik rawan Bantul.'],
+          2025: [206, 515, 'Berat', 'Penjagaan sempadan pantai, vegetasi gumuk/cemara laut, dan mitigasi gelombang relevan.']
         },
-        trajectory: 'Bertambah +181 Ha dari 25 Ha (1995) menjadi 206 Ha (2025) di pesisir selatan Bantul.',
         causes: 'Gelombang tinggi Samudra Hindia, arus sejajar pantai, dan dinamika muara.',
-        impacts: 'Pengikisan sempadan pantai berpasir, tekanan pada ruang pesisir, dan erosi tepi pantai.'
+        impacts: 'Pengikisan sempadan pantai berpasir, tekanan ruang pesisir, dan erosi tepi pantai.'
       },
       {
-        id: 'puger-ambulu-jember-selatan',
-        name: 'Pesisir Puger–Ambulu, Kab. Jember',
+        id: 'puger-ambulu-jember',
+        name: 'Puger–Ambulu, Kab. Jember',
         region: 'PANSELA',
-        subRegion: 'Pansela Timur',
         province: 'Jawa Timur',
         coords: [-8.378, 113.475],
+        bearingDeg: 178,
         history: {
-          1995: [32, 95, 'Rendah', 'Erosi terjadi pada bagian pantai sekitar muara dan segmen terbuka saat gelombang selatan menguat.'],
+          1995: [32, 95, 'Rendah', 'Erosi terjadi pada bagian pantai sekitar muara dan segmen terbuka saat gelombang selatan.'],
           2000: [56, 160, 'Rendah', 'Garis pantai di beberapa titik mulai mundur akibat gelombang Samudra Hindia.'],
           2005: [86, 235, 'Sedang', 'Abrasi menggerus sebagian sempadan pantai dan kawasan dekat muara/tambatan.'],
           2010: [122, 320, 'Sedang', 'Gelombang selatan dan dinamika sedimen memengaruhi garis pantai pesisir Jember.'],
@@ -1011,91 +992,122 @@
           2020: [212, 535, 'Berat', 'Perlindungan pantai dan penataan sempadan diperlukan untuk meredam gerusan lanjutan.'],
           2025: [268, 660, 'Berat', 'Abrasi pesisir selatan Jember menuntut perlindungan struktural & vegetatif berkelanjutan.']
         },
-        trajectory: 'Naik +236 Ha dari 32 Ha (1995) menjadi 268 Ha (2025) di pesisir selatan Jawa Timur bagian timur.',
         causes: 'Gelombang energi tinggi Samudra Hindia, arus pantai selatan, dan dinamika muara/sedimen.',
-        impacts: 'Tekanan pada sempadan dan permukiman/fasilitas nelayan serta pengikisan garis pantai.'
+        impacts: 'Tekanan pada sempadan dan fasilitas/permukiman nelayan serta pengikisan garis pantai.'
       }
     ];
 
-    // Global State
-    const appState = {
+    // State aplikasi
+    const state = {
       year: 2025,
       region: 'ALL',
       search: '',
-      selectedId: 'pekalongan-degayu-kraton-simonet-tratebang',
-      cumulativeMode: false
+      selectedId: 'sayung-demak-semarang',
+      accumulationMode: false,
+      compareEnabled: false,
+      compareYear: 1995,
+      swipePercent: 50
     };
 
-    // Map & Layer State
-    let mapInstance = null;
-    let abrasionLayerGroup = null;
-    const layerIndex = new Map();
+    // Referensi peta & layer
+    let map = null;
+    let esriImageryLayer = null;
+    let esriLabelsLayer = null;
+    let abrasionOverlayGroup = null;
+    const siteLayerMap = new Map();
 
-    function showToast(message) {
-      const toast = document.getElementById('statusToast');
-      if (!toast) return;
-      toast.textContent = message;
-      toast.classList.remove('hidden');
-      clearTimeout(showToast._timer);
-      showToast._timer = setTimeout(() => {
-        toast.classList.add('hidden');
-      }, 2800);
+    function notify(msg) {
+      const el = document.getElementById('toastBanner');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(notify._t);
+      notify._t = setTimeout(() => el.classList.add('hidden'), 2800);
     }
 
-    function getSeverityTheme(severity) {
-      switch (severity) {
-        case 'Kritis':
-          return {
-            stroke: '#fb7185',
-            fill: '#f43f5e',
-            badge: 'bg-rose-500/15 text-rose-300 border-rose-500/35',
-            text: 'text-rose-400'
-          };
-        case 'Berat':
-          return {
-            stroke: '#fb923c',
-            fill: '#f97316',
-            badge: 'bg-orange-500/15 text-orange-300 border-orange-500/35',
-            text: 'text-orange-400'
-          };
-        case 'Sedang':
-          return {
-            stroke: '#fbbf24',
-            fill: '#f59e0b',
-            badge: 'bg-amber-500/15 text-amber-300 border-amber-500/35',
-            text: 'text-amber-400'
-          };
-        default:
-          return {
-            stroke: '#34d399',
-            fill: '#10b981',
-            badge: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35',
-            text: 'text-emerald-400'
-          };
+    function getSeverityStyle(severity) {
+      if (severity === 'Kritis') {
+        return {
+          stroke: '#fb7185',
+          fill: '#f43f5e',
+          badge: 'bg-rose-500/15 text-rose-300 border-rose-500/35',
+          text: 'text-rose-400'
+        };
       }
+      if (severity === 'Berat') {
+        return {
+          stroke: '#fb923c',
+          fill: '#f97316',
+          badge: 'bg-orange-500/15 text-orange-300 border-orange-500/35',
+          text: 'text-orange-400'
+        };
+      }
+      if (severity === 'Sedang') {
+        return {
+          stroke: '#fbbf24',
+          fill: '#f59e0b',
+          badge: 'bg-amber-500/15 text-amber-300 border-amber-500/35',
+          text: 'text-amber-400'
+        };
+      }
+      return {
+        stroke: '#34d399',
+        fill: '#10b981',
+        badge: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35',
+        text: 'text-emerald-400'
+      };
     }
 
     function getFilteredSites() {
-      const q = appState.search.trim().toLowerCase();
+      const q = state.search.trim().toLowerCase();
       return COASTAL_SITES.filter((site) => {
-        const matchesRegion = appState.region === 'ALL' || site.region === appState.region;
-        if (!matchesRegion) return false;
+        const regionMatch = state.region === 'ALL' || site.region === state.region;
+        if (!regionMatch) return false;
         if (!q) return true;
-        const hay = `${site.name} ${site.province} ${site.subRegion} ${site.region}`.toLowerCase();
-        return hay.includes(q);
+        return `${site.name} ${site.province} ${site.region}`.toLowerCase().includes(q);
       });
     }
 
-    function formatHa(num) {
-      return `${Number(num).toLocaleString('id-ID')} Ha`;
+    function formatHa(val) {
+      return `${Number(val).toLocaleString('id-ID')} Ha`;
     }
 
-    function formatM(num) {
-      return `~${Number(num).toLocaleString('id-ID')} m`;
+    function formatMeters(val) {
+      return `~${Number(val).toLocaleString('id-ID')} m`;
     }
 
-    function initSatelliteMap() {
-      mapInstance = L.map('javaEarthMap', {
+    /**
+     * Menghitung titik koordinat offset berdasarkan jarak (meter) dan arah (derajat)
+     * untuk menggambar garis pantai acuan 1995 vs batas abrasi tahun aktif.
+     */
+    function offsetLatLng(lat, lng, distanceMeters, bearingDeg) {
+      const earthRadius = 6378137;
+      const rad = (bearingDeg * Math.PI) / 180;
+      const dLat = (distanceMeters * Math.cos(rad)) / earthRadius;
+      const dLng =
+        (distanceMeters * Math.sin(rad)) /
+        (earthRadius * Math.cos((lat * Math.PI) / 180));
+      return [
+        lat + (dLat * 180) / Math.PI,
+        lng + (dLng * 180) / Math.PI
+      ];
+    }
+
+    /**
+     * Membangun segmen garis pantai lokal di sekitar titik pantauan
+     */
+    function buildShorelineSegment(site, offsetMetersFromBase) {
+      const [lat, lng] = site.coords;
+      const centerPt = offsetLatLng(lat, lng, offsetMetersFromBase, site.bearingDeg);
+      const perpBearing = site.bearingDeg + 90;
+      const spanMeters = 4500;
+      const leftPt = offsetLatLng(centerPt[0], centerPt[1], -spanMeters, perpBearing);
+      const rightPt = offsetLatLng(centerPt[0], centerPt[1], spanMeters, perpBearing);
+      return [leftPt, centerPt, rightPt];
+    }
+
+    function initMap() {
+      map = L.map('javaCoastalMap', {
         center: [-7.25, 109.75],
         zoom: 7,
         minZoom: 6,
@@ -1103,184 +1115,189 @@
         zoomControl: true
       });
 
-      // Layer 1: Esri World Imagery (Satelit Resolusi Tinggi)
-      const esriWorldImagery = L.tileLayer(
+      // Citra satelit resolusi tinggi Esri World Imagery
+      esriImageryLayer = L.tileLayer(
         'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
         {
-          attribution: 'Tiles &copy; Esri — Esri, Maxar, Earthstar Geographics',
+          attribution: 'Tiles &copy; Esri — Source: Esri, Maxar, Earthstar Geographics',
           maxZoom: 19
         }
       );
 
-      // Layer 2: Google Earth / Google Satellite Tile (mt1.google.com)
-      const googleSatelliteTile = L.tileLayer(
-        'https://mt1.google.com/vt/lyrs=s&x={x}&y={y}&z={z}',
+      // Overlay batas & nama wilayah Esri World Boundaries and Places (bebas tanda air API key)
+      esriLabelsLayer = L.tileLayer(
+        'https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',
         {
-          attribution: '&copy; Google Satellite Imagery',
-          maxZoom: 20,
-          subdomains: ['mt0', 'mt1', 'mt2', 'mt3']
-        }
-      );
-
-      // Layer 3: Google Hybrid (Citra Satelit + Label Jalan/Wilayah)
-      const googleHybridTile = L.tileLayer(
-        'https://mt1.google.com/vt/lyrs=y&x={x}&y={y}&z={z}',
-        {
-          attribution: '&copy; Google Hybrid Imagery',
-          maxZoom: 20,
-          subdomains: ['mt0', 'mt1', 'mt2', 'mt3']
-        }
-      );
-
-      // Overlay Label & Batas Wilayah
-      const placeLabelsOverlay = L.tileLayer(
-        'https://{s}.basemaps.cartocdn.com/rastertiles/voyager_only_labels/{z}/{x}/{y}{r}.png',
-        {
-          attribution: '&copy; CARTO Place Labels',
-          subdomains: 'abcd',
-          maxZoom: 20,
+          attribution: 'Boundaries &amp; Places &copy; Esri',
+          maxZoom: 19,
           pane: 'overlayPane'
         }
       );
 
-      esriWorldImagery.addTo(mapInstance);
-      placeLabelsOverlay.addTo(mapInstance);
-
-      // Fallback otomatis ke Google Satellite Tile jika tile Esri gagal dimuat
-      let switchedToGoogle = false;
-      esriWorldImagery.on('tileerror', () => {
-        if (!switchedToGoogle && mapInstance.hasLayer(esriWorldImagery)) {
-          switchedToGoogle = true;
-          try {
-            mapInstance.removeLayer(esriWorldImagery);
-            googleSatelliteTile.addTo(mapInstance);
-            applySatelliteVisualStyle();
-            showToast('Beralih otomatis ke Google Satellite Tile');
-          } catch (e) {
-            // Abaikan error transisi layer
-          }
-        }
-      });
-
-      mapInstance.on('baselayerchange', () => {
-        applySatelliteVisualStyle();
-      });
+      esriImageryLayer.addTo(map);
+      esriLabelsLayer.addTo(map);
 
       L.control.layers(
         {
-          'Esri World Imagery (Satelit HD)': esriWorldImagery,
-          'Google Satellite (mt1.google.com)': googleSatelliteTile,
-          'Google Hybrid (Satelit + Label)': googleHybridTile
+          'Esri World Imagery (Satelit)': esriImageryLayer
         },
         {
-          'Label Nama Kota & Pesisir': placeLabelsOverlay
+          'Batas & Nama Wilayah (Esri)': esriLabelsLayer
         },
         { position: 'topright' }
-      ).addTo(mapInstance);
+      ).addTo(map);
 
-      abrasionLayerGroup = L.layerGroup().addTo(mapInstance);
+      abrasionOverlayGroup = L.layerGroup().addTo(map);
     }
 
-    function applySatelliteVisualStyle() {
-      if (!mapInstance) return;
-      const tilePane = mapInstance.getContainer().querySelector('.leaflet-tile-pane');
-      const opacityEl = document.getElementById('satOpacityRange');
-      const enhanceEl = document.getElementById('satEnhanceCheck');
-
+    /**
+     * Mengubah karakter visual citra satelit sesuai tahun (1995–2025), opasitas, dan mode swipe
+     */
+    function applySatelliteEraVisuals() {
+      if (!map) return;
+      const tilePane = map.getContainer().querySelector('.leaflet-tile-pane');
+      const opacitySlider = document.getElementById('satelliteOpacitySlider');
       if (!tilePane) return;
-      const opacity = opacityEl ? Number(opacityEl.value) / 100 : 1;
-      const enhanced = enhanceEl ? enhanceEl.checked : true;
 
-      tilePane.style.opacity = String(opacity);
-      tilePane.style.filter = enhanced
-        ? 'contrast(1.13) saturate(1.18) brightness(1.02)'
-        : 'none';
+      const baseOpacity = opacitySlider ? Number(opacitySlider.value) / 100 : 1;
+      const profile = ERA_VISUAL_PROFILES[state.year] || ERA_VISUAL_PROFILES[2025];
+
+      let effectiveOpacity = baseOpacity;
+      let eraMod = profile.filter;
+
+      if (state.compareEnabled) {
+        // Saat mode bandingkan dua tahun aktif, geseran swipe memadukan intensitas visual antara tahun aktif & tahun pembanding
+        const ratio = state.swipePercent / 100;
+        const compProfile = ERA_VISUAL_PROFILES[state.compareYear] || ERA_VISUAL_PROFILES[1995];
+        effectiveOpacity = baseOpacity * (0.55 + ratio * 0.45);
+        eraMod = ratio >= 0.5 ? profile.filter : compProfile.filter;
+      }
+
+      tilePane.style.opacity = String(Math.max(0.2, Math.min(1, effectiveOpacity)));
+      tilePane.style.filter = eraMod;
+
+      document.getElementById('eraToneBadge').textContent = profile.label;
+      document.getElementById('eraVisualNote').textContent = profile.note;
     }
 
-    function renderMapZones() {
-      if (!mapInstance || !abrasionLayerGroup) return;
-      abrasionLayerGroup.clearLayers();
-      layerIndex.clear();
+    function renderMapOverlays() {
+      if (!map || !abrasionOverlayGroup) return;
+      abrasionOverlayGroup.clearLayers();
+      siteLayerMap.clear();
 
       const sites = getFilteredSites();
-      const yr = appState.year;
+      const yr = state.year;
 
       sites.forEach((site) => {
-        const entry = site.history[yr];
-        const [areaHa, retreatM, severity, summary] = entry;
-        const delta30 = site.history[2025][0] - site.history[1995][0];
-        const metricForScale = appState.cumulativeMode ? Math.max(20, delta30) : areaHa;
-        const theme = getSeverityTheme(severity);
-        const isSelected = site.id === appState.selectedId;
+        const [areaHa, retreatM, severity, summary] = site.history[yr];
+        const ref1995 = site.history[1995];
+        const compEntry = site.history[state.compareYear];
+        const delta30 = site.history[2025][0] - ref1995[0];
 
-        // Radius zona visual dalam meter agar jelas terlihat pada skala Pulau Jawa
-        const radiusMeters = Math.max(5500, Math.min(34000, Math.sqrt(metricForScale) * 840));
+        // Jika mode bandingkan dua tahun aktif, sesuaikan bobot visual berdasarkan posisi swipe
+        let effectiveArea = areaHa;
+        let effectiveRetreat = retreatM;
+        if (state.compareEnabled && compEntry) {
+          const w = state.swipePercent / 100;
+          effectiveArea = Math.round(compEntry[0] * (1 - w) + areaHa * w);
+          effectiveRetreat = Math.round(compEntry[1] * (1 - w) + retreatM * w);
+        }
 
-        const zoneCircle = L.circle(site.coords, {
+        const scaleMetric = state.accumulationMode ? Math.max(20, delta30) : effectiveArea;
+        const theme = getSeverityStyle(severity);
+        const isSelected = site.id === state.selectedId;
+
+        const radiusMeters = Math.max(5500, Math.min(34000, Math.sqrt(scaleMetric) * 820));
+
+        // Zona / radius abrasi
+        const circle = L.circle(site.coords, {
           radius: radiusMeters,
-          color: appState.cumulativeMode ? '#38bdf8' : theme.stroke,
-          fillColor: appState.cumulativeMode ? '#0284c7' : theme.fill,
-          fillOpacity: isSelected ? 0.44 : 0.24,
-          weight: isSelected ? 3 : 1.75
+          color: state.accumulationMode ? '#38bdf8' : theme.stroke,
+          fillColor: state.accumulationMode ? '#0284c7' : theme.fill,
+          fillOpacity: isSelected ? 0.36 : 0.2,
+          weight: isSelected ? 2.8 : 1.6
         });
 
-        const centerDot = L.circleMarker(site.coords, {
+        // Garis pantai acuan 1995 (putus-putus)
+        const base1995Line = L.polyline(buildShorelineSegment(site, 0), {
+          color: '#7dd3fc',
+          weight: isSelected ? 2.6 : 1.75,
+          dashArray: '6, 6',
+          opacity: 0.9
+        });
+
+        // Batas abrasi tahun aktif (tegas)
+        const activeShiftMeters = Math.min(4800, Math.max(250, effectiveRetreat * 0.55));
+        const activeLine = L.polyline(buildShorelineSegment(site, activeShiftMeters), {
+          color: state.accumulationMode ? '#38bdf8' : '#fb7185',
+          weight: isSelected ? 3.2 : 2.1,
+          opacity: 0.95
+        });
+
+        // Titik pusat lokasi
+        const marker = L.circleMarker(site.coords, {
           radius: isSelected ? 8.5 : 6,
           color: '#ffffff',
           weight: isSelected ? 2.5 : 1.5,
-          fillColor: appState.cumulativeMode ? '#38bdf8' : theme.fill,
-          fillOpacity: 0.96
+          fillColor: state.accumulationMode ? '#38bdf8' : theme.fill,
+          fillOpacity: 0.95
         });
 
-        const popupContent = `
+        const compareLineHtml = state.compareEnabled && compEntry
+          ? `<div>Pembanding (${state.compareYear}): <span class="mono text-amber-300">${formatHa(compEntry[0])}</span> (${formatMeters(compEntry[1])})</div>`
+          : '';
+
+        const popupHtml = `
           <div class="space-y-1.5 min-w-[225px]">
             <div class="text-[11px] font-semibold uppercase tracking-wider text-sky-400">
               ${site.region} • ${site.province}
             </div>
-            <div class="font-bold text-sm text-white leading-snug">${site.name}</div>
+            <div class="font-bold text-sm text-white">${site.name}</div>
             <div class="text-xs text-slate-300 border-t border-slate-700/80 pt-1.5 space-y-0.5">
               <div>Tahun <strong class="text-white">${yr}</strong>: <span class="mono font-semibold text-rose-300">${formatHa(areaHa)}</span> (${severity})</div>
-              <div>Mundur garis pantai: <span class="mono font-semibold text-amber-300">${formatM(retreatM)}</span></div>
-              <div>Perubahan 1995→2025: <span class="mono font-semibold text-sky-300">+${formatHa(delta30)}</span></div>
+              <div>Perubahan garis pantai: <span class="mono font-semibold text-amber-300">${formatMeters(retreatM)}</span></div>
+              ${compareLineHtml}
+              <div>Akumulasi 1995-&gt;2025: <span class="mono font-semibold text-sky-300">+${formatHa(delta30)}</span></div>
             </div>
             <p class="text-[11px] text-slate-300 leading-snug pt-1">${summary}</p>
           </div>
         `;
 
-        zoneCircle.bindPopup(popupContent);
-        centerDot.bindPopup(popupContent);
+        circle.bindPopup(popupHtml);
+        marker.bindPopup(popupHtml);
 
-        const onPickSite = () => {
-          appState.selectedId = site.id;
+        const pickSite = () => {
+          state.selectedId = site.id;
           renderAll(false);
         };
 
-        zoneCircle.on('click', onPickSite);
-        centerDot.on('click', onPickSite);
+        circle.on('click', pickSite);
+        marker.on('click', pickSite);
 
-        zoneCircle.addTo(abrasionLayerGroup);
-        centerDot.addTo(abrasionLayerGroup);
+        circle.addTo(abrasionOverlayGroup);
+        base1995Line.addTo(abrasionOverlayGroup);
+        activeLine.addTo(abrasionOverlayGroup);
+        marker.addTo(abrasionOverlayGroup);
 
-        layerIndex.set(site.id, { zoneCircle, centerDot });
+        siteLayerMap.set(site.id, { circle, marker });
       });
     }
 
-    function updateGoogleEarthUrl(site) {
-      const link = document.getElementById('googleEarthExternalLink');
+    function updateGoogleEarthLink(site) {
+      const link = document.getElementById('btnOpenGoogleEarth');
       if (!link || !site) return;
       const [lat, lng] = site.coords;
-      const shortName = site.name.split('(')[0].split(',')[0].trim();
-      link.href = `https://earth.google.com/web/@${lat.toFixed(6)},${lng.toFixed(6)},1100a,2800d,35y,0h,0t,0r`;
-      link.innerHTML = `<span>Google Earth: ${shortName} ↗</span>`;
+      link.href = `https://earth.google.com/web/@${lat.toFixed(6)},${lng.toFixed(6)},1000a,2600d,35y,0h,0t,0r`;
+      link.innerHTML = `<span>Buka di Google Earth (${site.name.split(',')[0]}) ↗</span>`;
     }
 
-    function renderKPIs() {
+    function renderMetrics() {
       const sites = getFilteredSites();
-      const yr = appState.year;
+      const yr = state.year;
 
       let totalArea = 0;
       let maxRetreat = 0;
-      let maxRetreatName = '-';
+      let maxRetreatSite = '-';
       let growth30 = 0;
       let severeCount = 0;
 
@@ -1289,7 +1306,7 @@
         totalArea += areaHa;
         if (retreatM > maxRetreat) {
           maxRetreat = retreatM;
-          maxRetreatName = site.name.split('(')[0].split(',')[0].trim();
+          maxRetreatSite = site.name.split(',')[0];
         }
         if (severity === 'Kritis' || severity === 'Berat') {
           severeCount += 1;
@@ -1297,101 +1314,94 @@
         growth30 += site.history[2025][0] - site.history[1995][0];
       });
 
-      document.getElementById('kpiTotalArea').textContent = formatHa(totalArea);
-      document.getElementById('kpiTotalAreaSub').textContent = `${sites.length} titik (${yr})`;
+      document.getElementById('metricTotalArea').textContent = formatHa(totalArea);
+      document.getElementById('metricTotalAreaSub').textContent = `${sites.length} titik (${yr})`;
 
-      document.getElementById('kpiMaxRetreat').textContent = formatM(maxRetreat);
-      document.getElementById('kpiMaxRetreatSub').textContent = `Tertinggi: ${maxRetreatName}`;
+      document.getElementById('metricMaxRetreat').textContent = formatMeters(maxRetreat);
+      document.getElementById('metricMaxRetreatSub').textContent = maxRetreatSite;
 
-      document.getElementById('kpiGrowth30').textContent = `+${formatHa(growth30)}`;
-      document.getElementById('kpiGrowth30Sub').textContent = 'Akumulasi 1995 → 2025';
+      document.getElementById('metricGrowth30').textContent = `+${formatHa(growth30)}`;
+      document.getElementById('metricGrowth30Sub').textContent = `${sites.length} titik aktif`;
 
-      document.getElementById('kpiSevereCount').textContent = `${severeCount} / ${sites.length}`;
-      document.getElementById('kpiSevereCountSub').textContent = `Pada tahun ${yr}`;
+      document.getElementById('metricSevere').textContent = `${severeCount} / ${sites.length}`;
+      document.getElementById('metricSevereSub').textContent = `Tahun ${yr}`;
     }
 
-    function renderDossier() {
+    function renderSelectedAnalysis() {
       const filtered = getFilteredSites();
-      if (filtered.length > 0 && !filtered.some((s) => s.id === appState.selectedId)) {
-        appState.selectedId = filtered[0].id;
+      if (filtered.length > 0 && !filtered.some((s) => s.id === state.selectedId)) {
+        state.selectedId = filtered[0].id;
       }
 
-      const site = COASTAL_SITES.find((s) => s.id === appState.selectedId) || COASTAL_SITES[0];
-      const [curArea, curRetreat, curSeverity, curSummary] = site.history[appState.year];
-      const theme = getSeverityTheme(curSeverity);
+      const site = COASTAL_SITES.find((s) => s.id === state.selectedId) || COASTAL_SITES[0];
+      const [curArea, curRetreat, curSeverity, curSummary] = site.history[state.year];
+      const theme = getSeverityStyle(curSeverity);
 
-      document.getElementById('dossierRegionBadge').textContent = `${site.region} • ${site.province.toUpperCase()}`;
-      const sevBadge = document.getElementById('dossierSeverityBadge');
+      document.getElementById('selectedRegionBadge').textContent = `${site.region} • ${site.province.toUpperCase()}`;
+      const sevBadge = document.getElementById('selectedSeverityBadge');
       sevBadge.textContent = curSeverity.toUpperCase();
       sevBadge.className = `px-2 py-0.5 rounded text-[11px] font-semibold border ${theme.badge}`;
 
-      document.getElementById('dossierTitle').textContent = site.name;
-      document.getElementById('dossierCoords').textContent =
-        `${site.coords[0].toFixed(4)}° LS, ${site.coords[1].toFixed(4)}° BT • ${site.subRegion}`;
+      document.getElementById('selectedCoordsText').textContent =
+        `${site.coords[0].toFixed(4)}° LS, ${site.coords[1].toFixed(4)}° BT`;
+      document.getElementById('selectedSiteTitle').textContent = `${site.name} — ${site.province}`;
 
-      updateGoogleEarthUrl(site);
+      updateGoogleEarthLink(site);
 
-      // Render 7-year snapshot cards (1995–2025)
-      const grid = document.getElementById('sitePeriodGrid');
-      grid.innerHTML = '';
+      // 7 kartu 5 tahunan pada titik terpilih
+      const cardsWrap = document.getElementById('selectedSiteTimelineCards');
+      cardsWrap.innerHTML = '';
 
-      YEARS.forEach((yr) => {
+      FIVE_YEAR_STEPS.forEach((yr) => {
         const [a, r, sev] = site.history[yr];
-        const st = getSeverityTheme(sev);
-        const isCurrent = yr === appState.year;
+        const st = getSeverityStyle(sev);
+        const active = yr === state.year;
 
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = `text-left rounded-xl p-2.5 border transition cursor-pointer ${
-          isCurrent
+          active
             ? 'bg-sky-950/45 border-sky-400 ring-1 ring-sky-400/40'
             : 'bg-slate-950/60 border-slate-800 hover:border-slate-700'
         }`;
         btn.innerHTML = `
           <div class="flex items-center justify-between gap-1">
-            <span class="mono text-xs font-bold ${isCurrent ? 'text-sky-300' : 'text-slate-200'}">${yr}</span>
+            <span class="mono text-xs font-bold ${active ? 'text-sky-300' : 'text-slate-200'}">${yr}</span>
             <span class="text-[10px] font-semibold ${st.text}">${sev}</span>
           </div>
           <div class="mono text-xs font-bold text-white mt-1">${formatHa(a)}</div>
-          <div class="mono text-[10px] text-slate-400 mt-0.5">${formatM(r)}</div>
+          <div class="mono text-[10px] text-slate-400 mt-0.5">${formatMeters(r)}</div>
         `;
         btn.addEventListener('click', () => {
-          appState.year = yr;
-          appState.cumulativeMode = false;
+          state.year = yr;
+          state.accumulationMode = false;
           renderAll(false);
         });
-        grid.appendChild(btn);
+        cardsWrap.appendChild(btn);
       });
 
-      document.getElementById('dossierActiveYear').textContent = String(appState.year);
-      document.getElementById('dossierYearSummary').textContent = curSummary;
-      document.getElementById('dossierTrajectory').textContent = site.trajectory;
-      document.getElementById('dossierCauses').textContent = site.causes;
-      document.getElementById('dossierImpacts').textContent = site.impacts;
+      const deltaFrom1995Ha = curArea - site.history[1995][0];
+      const deltaFrom1995M = curRetreat - site.history[1995][1];
+
+      document.getElementById('analysisActiveYearLabel').textContent = String(state.year);
+      document.getElementById('analysisYearNarrative').textContent = curSummary;
+      document.getElementById('analysisShorelineShift').textContent =
+        `Estimasi perubahan garis pantai pada ${state.year}: ${formatMeters(curRetreat)} (luas terdampak ${formatHa(curArea)}; selisih sejak acuan 1995: +${formatHa(deltaFrom1995Ha)} / +${formatMeters(deltaFrom1995M)}).`;
+      document.getElementById('analysisCausesText').textContent = site.causes;
+      document.getElementById('analysisImpactsText').textContent = site.impacts;
     }
 
-    function renderComparisonMatrix() {
-      const tbody = document.getElementById('comparisonMatrixBody');
+    function renderFiveYearTable() {
+      const tbody = document.getElementById('fiveYearTableBody');
       const sites = getFilteredSites();
       tbody.innerHTML = '';
 
-      document.getElementById('matrixRowCount').textContent = `${sites.length} lokasi pesisir`;
-
-      // Regional totals for active year
-      let panturaTotal = 0;
-      let panselaTotal = 0;
-      COASTAL_SITES.forEach((s) => {
-        const val = s.history[appState.year][0];
-        if (s.region === 'PANTURA') panturaTotal += val;
-        else panselaTotal += val;
-      });
-      document.getElementById('matrixRegionalTotals').textContent =
-        `Total (${appState.year}) — Pantura: ${formatHa(panturaTotal)} | Pansela: ${formatHa(panselaTotal)}`;
+      document.getElementById('tableSummaryCount').textContent = `${sites.length} titik pesisir`;
 
       sites.forEach((site) => {
-        const isSelected = site.id === appState.selectedId;
-        const delta30 = site.history[2025][0] - site.history[1995][0];
-        const retreatDelta30 = site.history[2025][1] - site.history[1995][1];
+        const isSelected = site.id === state.selectedId;
+        const deltaHa30 = site.history[2025][0] - site.history[1995][0];
+        const deltaM30 = site.history[2025][1] - site.history[1995][1];
 
         const tr = document.createElement('tr');
         tr.className = `transition cursor-pointer ${
@@ -1399,22 +1409,22 @@
         }`;
 
         tr.addEventListener('click', () => {
-          appState.selectedId = site.id;
+          state.selectedId = site.id;
           renderAll(true);
-          document.getElementById('peta-satelit').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          document.getElementById('javaCoastalMap').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         });
 
-        const yearCellsHtml = YEARS.map((yr) => {
+        const colsHtml = FIVE_YEAR_STEPS.map((yr) => {
           const [areaHa, retreatM, severity] = site.history[yr];
-          const theme = getSeverityTheme(severity);
-          const isActiveYearCol = yr === appState.year;
+          const st = getSeverityStyle(severity);
+          const isCur = yr === state.year;
           return `
             <td class="py-2.5 px-3 align-top ${
-              isActiveYearCol ? 'bg-sky-500/10 ring-1 ring-inset ring-sky-400/35' : ''
+              isCur ? 'bg-sky-500/10 ring-1 ring-inset ring-sky-400/35' : ''
             }">
               <div class="mono font-bold text-white">${formatHa(areaHa)}</div>
-              <div class="mono text-[11px] text-slate-300 mt-0.5">${formatM(retreatM)}</div>
-              <span class="inline-block mt-1 px-1.5 py-0.5 rounded text-[10px] font-semibold border ${theme.badge}">
+              <div class="mono text-[11px] text-slate-300 mt-0.5">${formatMeters(retreatM)}</div>
+              <span class="inline-block mt-1 px-1.5 py-0.5 rounded text-[10px] font-semibold border ${st.badge}">
                 ${severity}
               </span>
             </td>
@@ -1423,15 +1433,15 @@
 
         tr.innerHTML = `
           <td class="py-2.5 px-3.5 align-top sticky-col border-r border-slate-800/80 ${
-            isSelected ? 'bg-slate-900' : 'bg-[#0f1726]'
+            isSelected ? 'bg-slate-900' : 'bg-[#0e1726]'
           }">
             <div class="font-semibold text-white leading-snug">${site.name}</div>
             <div class="text-[11px] text-slate-400 mt-0.5">${site.region} • ${site.province}</div>
           </td>
-          ${yearCellsHtml}
+          ${colsHtml}
           <td class="py-2.5 px-3.5 align-top mono text-xs">
-            <div class="font-bold text-rose-300">+${formatHa(delta30)}</div>
-            <div class="text-[11px] text-amber-300 mt-0.5">+${formatM(retreatDelta30)}</div>
+            <div class="font-bold text-rose-300">+${formatHa(deltaHa30)}</div>
+            <div class="text-[11px] text-amber-300 mt-0.5">+${formatMeters(deltaM30)}</div>
           </td>
         `;
 
@@ -1439,109 +1449,175 @@
       });
     }
 
-    function renderQuickPills() {
-      const container = document.getElementById('quickSitePills');
+    function renderQuickButtons() {
+      const wrap = document.getElementById('siteQuickButtons');
       const sites = getFilteredSites();
-      container.innerHTML = '';
+      wrap.innerHTML = '';
 
       sites.forEach((site) => {
-        const active = site.id === appState.selectedId;
-        const label = site.name.split('(')[0].split(',')[0].trim();
+        const active = site.id === state.selectedId;
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.textContent = label;
+        btn.textContent = site.name.split(',')[0];
         btn.className = `px-2.5 py-1 rounded-lg text-[11px] transition cursor-pointer border ${
           active
             ? 'bg-sky-500/20 text-sky-200 border-sky-400/60 font-semibold'
             : 'bg-slate-950/75 text-slate-400 border-slate-800 hover:text-slate-200 hover:border-slate-700'
         }`;
         btn.addEventListener('click', () => {
-          appState.selectedId = site.id;
+          state.selectedId = site.id;
           renderAll(true);
         });
-        container.appendChild(btn);
+        wrap.appendChild(btn);
       });
     }
 
-    function updateControlsUI() {
-      document.querySelectorAll('.year-pill').forEach((btn) => {
+    function updateControlsState() {
+      document.querySelectorAll('.year-btn').forEach((btn) => {
         const yr = Number(btn.getAttribute('data-year'));
-        const active = !appState.cumulativeMode && yr === appState.year;
-        btn.className = `year-pill px-2.5 py-1 rounded-lg text-xs mono font-semibold transition cursor-pointer ${
+        const active = !state.accumulationMode && yr === state.year;
+        btn.className = `year-btn px-2.5 py-1 rounded-lg text-xs mono font-semibold transition cursor-pointer ${
           active
             ? 'bg-sky-500 text-slate-950 shadow'
-            : 'bg-slate-950/60 text-slate-300 hover:bg-slate-800 border border-slate-800'
+            : 'bg-slate-950/65 text-slate-300 hover:bg-slate-800 border border-slate-800'
         }`;
       });
 
-      const cumBtn = document.getElementById('btnCumulativeDelta');
-      cumBtn.className = `ml-1 px-2.5 py-1 rounded-lg text-xs font-semibold border transition cursor-pointer ${
-        appState.cumulativeMode
+      const accBtn = document.getElementById('btnAccumulationMode');
+      accBtn.className = `ml-1 px-2.5 py-1 rounded-lg text-xs font-semibold border transition cursor-pointer ${
+        state.accumulationMode
           ? 'bg-amber-400 text-slate-950 border-amber-300 shadow'
           : 'border-amber-500/40 text-amber-300 hover:bg-amber-500/15'
       }`;
 
-      const idx = YEARS.indexOf(appState.year);
-      document.getElementById('timelineSlider').value = String(idx >= 0 ? idx : 6);
-      document.getElementById('activeYearBadge').textContent = String(appState.year);
-      document.getElementById('mapHeadingYear').textContent =
-        appState.cumulativeMode ? `Akumulasi 1995→2025 (Acuan ${appState.year})` : String(appState.year);
-
-      document.getElementById('periodStatusText').textContent = appState.cumulativeMode
-        ? `Mode akumulasi 1995→2025 aktif • Panel rincian pada tahun ${appState.year}`
-        : `Menampilkan kondisi spasial tahun: ${appState.year}`;
-
-      document.querySelectorAll('.region-pill').forEach((btn) => {
+      document.querySelectorAll('.region-filter-btn').forEach((btn) => {
         const reg = btn.getAttribute('data-region');
-        const isActive = reg === appState.region;
-        btn.className = `region-pill px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer border ${
-          isActive
+        const active = reg === state.region;
+        btn.className = `region-filter-btn px-2.5 py-1 rounded-lg text-xs font-semibold transition cursor-pointer border ${
+          active
             ? 'bg-slate-800 text-white border-sky-400/70'
             : 'bg-slate-950/60 text-slate-300 border-slate-800 hover:border-slate-700'
         }`;
       });
+
+      document.getElementById('mapYearLabel').textContent = state.accumulationMode
+        ? `Akumulasi 1995->2025 (Acuan ${state.year})`
+        : String(state.year);
+      document.getElementById('activeBoundaryYearText').textContent = String(state.year);
+
+      const swipeWrap = document.getElementById('swipeControlWrap');
+      if (state.compareEnabled) {
+        swipeWrap.classList.remove('hidden');
+        swipeWrap.classList.add('inline-flex');
+      } else {
+        swipeWrap.classList.add('hidden');
+        swipeWrap.classList.remove('inline-flex');
+      }
+      document.getElementById('swipePctLabel').textContent = `${state.swipePercent}%`;
     }
 
-    function focusSite(zoomLevel = 10) {
-      const site = COASTAL_SITES.find((s) => s.id === appState.selectedId);
-      if (!site || !mapInstance) return;
-      mapInstance.flyTo(site.coords, zoomLevel, { duration: 0.75 });
-      const pack = layerIndex.get(site.id);
-      if (pack && pack.centerDot) {
-        pack.centerDot.openPopup();
+    function focusSelectedOnMap(zoom = 10) {
+      const site = COASTAL_SITES.find((s) => s.id === state.selectedId);
+      if (!site || !map) return;
+      map.flyTo(site.coords, zoom, { duration: 0.75 });
+      const pack = siteLayerMap.get(site.id);
+      if (pack && pack.marker) {
+        pack.marker.openPopup();
       }
     }
 
     function renderAll(shouldFocus = false) {
-      updateControlsUI();
-      renderKPIs();
-      renderMapZones();
-      renderDossier();
-      renderComparisonMatrix();
-      renderQuickPills();
+      updateControlsState();
+      applySatelliteEraVisuals();
+      renderMetrics();
+      renderMapOverlays();
+      renderSelectedAnalysis();
+      renderFiveYearTable();
+      renderQuickButtons();
 
       if (shouldFocus) {
-        focusSite(10);
+        focusSelectedOnMap(10);
       }
     }
 
-    function getFullHtmlSource() {
+    /**
+     * Mengekspor seluruh 22 titik pesisir dan data 5 tahunan (1995–2025) ke format KML untuk Google Earth Pro
+     */
+    function exportKmlForGoogleEarthPro() {
+      const escapeXml = (str) =>
+        String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+
+      const placemarks = COASTAL_SITES.map((site) => {
+        const [lat, lng] = site.coords;
+        const cur = site.history[state.year];
+        const timelineLines = FIVE_YEAR_STEPS.map((yr) => {
+          const [ha, m, sev] = site.history[yr];
+          return `${yr}: ${ha} Ha | Mundur ~${m} m | ${sev}`;
+        }).join('\n');
+
+        const desc = [
+          `Wilayah: ${site.region} (${site.province})`,
+          `Tahun Aktif (${state.year}): ${cur[0]} Ha | Mundur ~${cur[1]} m | ${cur[2]}`,
+          `Ringkasan ${state.year}: ${cur[3]}`,
+          `Penyebab: ${site.causes}`,
+          `Dampak: ${site.impacts}`,
+          ``,
+          `Rekam Jejak 5 Tahunan (1995–2025):`,
+          timelineLines
+        ].join('\n');
+
+        return `
+    <Placemark>
+      <name>${escapeXml(site.name)} (${state.year})</name>
+      <description><![CDATA[${desc}]]></description>
+      <Point>
+        <coordinates>${lng.toFixed(6)},${lat.toFixed(6)},0</coordinates>
+      </Point>
+    </Placemark>`;
+      }).join('\n');
+
+      const kmlContent = `<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2">
+  <Document>
+    <name>Abrasi Pantai Pulau Jawa (1995–2025) — Acuan ${state.year}</name>
+    <description>22 titik pantauan abrasi pesisir Pulau Jawa per periode 5 tahun (1995–2025).</description>
+${placemarks}
+  </Document>
+</kml>`;
+
+      const blob = new Blob([kmlContent], { type: 'application/vnd.google-earth.kml+xml;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `abrasi-pantai-jawa-1995-2025-${state.year}.kml`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      notify(`File KML (${state.year}) diunduh untuk Google Earth Pro`);
+    }
+
+    function getHtmlSource() {
       return '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
     }
 
-    function copyHtmlSource() {
-      const source = getFullHtmlSource();
+    function copyHtmlCode() {
+      const code = getHtmlSource();
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard
-          .writeText(source)
-          .then(() => showToast('Kode HTML berhasil disalin ke clipboard'))
-          .catch(() => fallbackCopy(source));
+          .writeText(code)
+          .then(() => notify('Kode HTML berhasil disalin ke clipboard'))
+          .catch(() => execCommandCopy(code));
       } else {
-        fallbackCopy(source);
+        execCommandCopy(code);
       }
     }
 
-    function fallbackCopy(text) {
+    function execCommandCopy(text) {
       const ta = document.createElement('textarea');
       ta.value = text;
       ta.style.position = 'fixed';
@@ -1550,15 +1626,15 @@
       ta.select();
       try {
         document.execCommand('copy');
-        showToast('Kode HTML berhasil disalin ke clipboard');
-      } catch (e) {
-        showToast('Gagal menyalin otomatis; gunakan tombol Unduh .HTML');
+        notify('Kode HTML berhasil disalin ke clipboard');
+      } catch (err) {
+        notify('Gagal menyalin otomatis; gunakan tombol Unduh .HTML');
       }
       document.body.removeChild(ta);
     }
 
-    function downloadHtmlFile() {
-      const blob = new Blob([getFullHtmlSource()], { type: 'text/html;charset=utf-8' });
+    function downloadHtmlCode() {
+      const blob = new Blob([getHtmlSource()], { type: 'text/html;charset=utf-8' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
@@ -1567,78 +1643,68 @@
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
-      showToast('Mengunduh peta-abrasi-jawa-1995-2025.html');
+      notify('Mengunduh peta-abrasi-jawa-1995-2025.html');
     }
 
     function bindEvents() {
-      document.querySelectorAll('.year-pill').forEach((btn) => {
+      document.querySelectorAll('.year-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
-          appState.year = Number(btn.getAttribute('data-year'));
-          appState.cumulativeMode = false;
+          state.year = Number(btn.getAttribute('data-year'));
+          state.accumulationMode = false;
           renderAll(false);
         });
       });
 
-      document.getElementById('timelineSlider').addEventListener('input', (e) => {
-        const idx = Number(e.target.value);
-        appState.year = YEARS[idx] !== undefined ? YEARS[idx] : 2025;
-        appState.cumulativeMode = false;
+      document.getElementById('btnAccumulationMode').addEventListener('click', () => {
+        state.accumulationMode = !state.accumulationMode;
         renderAll(false);
       });
 
-      document.getElementById('btnCumulativeDelta').addEventListener('click', () => {
-        appState.cumulativeMode = !appState.cumulativeMode;
-        renderAll(false);
-      });
-
-      document.querySelectorAll('.region-pill').forEach((btn) => {
+      document.querySelectorAll('.region-filter-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
-          appState.region = btn.getAttribute('data-region');
+          state.region = btn.getAttribute('data-region');
           renderAll(false);
         });
       });
 
-      document.getElementById('siteSearchInput').addEventListener('input', (e) => {
-        appState.search = e.target.value;
+      document.getElementById('searchSiteInput').addEventListener('input', (e) => {
+        state.search = e.target.value;
         renderAll(false);
       });
 
-      document.getElementById('btnResetView').addEventListener('click', () => {
-        appState.region = 'ALL';
-        appState.search = '';
-        document.getElementById('siteSearchInput').value = '';
+      document.getElementById('compareToggle').addEventListener('change', (e) => {
+        state.compareEnabled = e.target.checked;
         renderAll(false);
-        if (mapInstance) {
-          mapInstance.flyTo([-7.25, 109.75], 7, { duration: 0.75 });
-        }
       });
 
-      document.getElementById('btnCenterSelected').addEventListener('click', () => {
-        focusSite(10);
+      document.getElementById('compareYearSelect').addEventListener('change', (e) => {
+        state.compareYear = Number(e.target.value);
+        renderAll(false);
       });
 
-      document.getElementById('btnZoomShoreline').addEventListener('click', () => {
-        focusSite(15);
+      document.getElementById('swipeSlider').addEventListener('input', (e) => {
+        state.swipePercent = Number(e.target.value);
+        renderAll(false);
       });
 
-      document.getElementById('satOpacityRange').addEventListener('input', (e) => {
-        document.getElementById('satOpacityValue').textContent = `${e.target.value}%`;
-        applySatelliteVisualStyle();
+      document.getElementById('satelliteOpacitySlider').addEventListener('input', (e) => {
+        document.getElementById('satelliteOpacityLabel').textContent = `${e.target.value}%`;
+        applySatelliteEraVisuals();
       });
 
-      document.getElementById('satEnhanceCheck').addEventListener('change', () => {
-        applySatelliteVisualStyle();
+      document.getElementById('btnFocusSelectedSite').addEventListener('click', () => {
+        focusSelectedOnMap(11);
       });
 
-      document.getElementById('btnCopyHtml').addEventListener('click', copyHtmlSource);
-      document.getElementById('btnDownloadHtml').addEventListener('click', downloadHtmlFile);
+      document.getElementById('btnExportKml').addEventListener('click', exportKmlForGoogleEarthPro);
+      document.getElementById('btnCopySource').addEventListener('click', copyHtmlCode);
+      document.getElementById('btnDownloadSource').addEventListener('click', downloadHtmlCode);
     }
 
     document.addEventListener('DOMContentLoaded', () => {
-      initSatelliteMap();
+      initMap();
       bindEvents();
       renderAll(false);
-      applySatelliteVisualStyle();
     });
   </script>
 </body>
