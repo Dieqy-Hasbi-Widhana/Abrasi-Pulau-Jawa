@@ -422,7 +422,7 @@
   </main>
 
   <footer class="border-t border-slate-800/80 py-4 px-4 text-center text-xs text-slate-500">
-    Atlas Interaktif Abrasi Pesisir Pulau Jawa (2015–2025) • Peta dasar OpenStreetMap &amp; CartoDB via Leaflet.js
+    Atlas Interaktif Abrasi Pesisir Pulau Jawa (2015–2025) • Peta dasar Citra Satelit (Esri World Imagery / Google Earth Style) &amp; Hybrid Labels via Leaflet.js
   </footer>
 
   <script>
@@ -687,6 +687,8 @@
     let map = null;
     let markersLayerGroup = null;
     const siteLayers = new Map();
+    let satelliteBaseLayer = null;
+    let labelsOverlayLayer = null;
 
     function getSeverityStyle(severity) {
       if (severity === 'Kritis') {
@@ -731,33 +733,194 @@
         center: [-7.15, 109.85],
         zoom: 7,
         minZoom: 6,
-        maxZoom: 12,
+        maxZoom: 18,
         zoomControl: true
       });
 
-      const cartoDark = L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-        attribution: '&copy; OpenStreetMap &copy; CARTO',
-        subdomains: 'abcd',
-        maxZoom: 19
+      // Citra Satelit Resolusi Tinggi bergaya Google Earth Pro (Esri World Imagery + fallback ke Google Hybrid/Satellite)
+      const googleEarthStyleSat = L.tileLayer('https://mt1.google.com/vt/lyrs=s&x={x}&y={y}&z={z}', {
+        attribution: '&copy; Google Earth / Satellite Imagery',
+        maxZoom: 20,
+        subdomains: ['mt0', 'mt1', 'mt2', 'mt3']
       });
 
-      const osmStandard = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        attribution: '&copy; OpenStreetMap contributors',
-        maxZoom: 19
+      const esriWorldImagery = L.tileLayer(
+        'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+        {
+          attribution: 'Tiles &copy; Esri — Source: Esri, Maxar, Earthstar Geographics, and the GIS User Community',
+          maxZoom: 18
+        }
+      );
+
+      const usgsImagery = L.tileLayer(
+        'https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/tile/{z}/{y}/{x}',
+        {
+          attribution: 'USGS The National Map: Orthoimagery',
+          maxZoom: 16
+        }
+      );
+
+      const cartoHybridLabels = L.tileLayer(
+        'https://{s}.basemaps.cartocdn.com/rastertiles/voyager_only_labels/{z}/{x}/{y}{r}.png',
+        {
+          attribution: '&copy; CARTO Labels',
+          subdomains: 'abcd',
+          maxZoom: 19,
+          pane: 'overlayPane'
+        }
+      );
+
+      satelliteBaseLayer = esriWorldImagery;
+      labelsOverlayLayer = cartoHybridLabels;
+
+      // Pasang Esri World Imagery sebagai default citra satelit tajam dengan fallback otomatis jika gagal memuat tile
+      esriWorldImagery.addTo(map);
+      cartoHybridLabels.addTo(map);
+
+      let fallbackTriggered = false;
+      esriWorldImagery.on('tileerror', () => {
+        if (!fallbackTriggered) {
+          fallbackTriggered = true;
+          try {
+            map.removeLayer(esriWorldImagery);
+            googleEarthStyleSat.addTo(map);
+            satelliteBaseLayer = googleEarthStyleSat;
+          } catch (err) {
+            // Abaikan error pergantian layer berulang
+          }
+        }
       });
 
-      cartoDark.addTo(map);
+      map.on('baselayerchange', (e) => {
+        satelliteBaseLayer = e.layer;
+        applySatelliteEnhancements();
+      });
 
       L.control.layers(
         {
-          'Peta Gelap (CARTO)': cartoDark,
-          'Peta Standar (OSM)': osmStandard
+          'Satelit Resolusi Tinggi (Esri World Imagery)': esriWorldImagery,
+          'Citra Satelit Gaya Google Earth (MT)': googleEarthStyleSat,
+          'Citra Satelit USGS Orthoimagery': usgsImagery
         },
-        null,
+        {
+          'Label Nama Tempat & Pesisir': cartoHybridLabels
+        },
         { position: 'topright' }
       ).addTo(map);
 
       markersLayerGroup = L.layerGroup().addTo(map);
+      injectEarthControls();
+    }
+
+    function applySatelliteEnhancements() {
+      const container = map ? map.getContainer() : null;
+      if (!container) return;
+      const tilePane = container.querySelector('.leaflet-tile-pane');
+      const opacitySlider = document.getElementById('satOpacitySlider');
+      const contrastToggle = document.getElementById('satContrastToggle');
+
+      const opacityVal = opacitySlider ? Number(opacitySlider.value) / 100 : 1;
+      const highContrast = contrastToggle ? contrastToggle.checked : true;
+
+      if (tilePane) {
+        tilePane.style.opacity = String(opacityVal);
+        tilePane.style.filter = highContrast
+          ? 'contrast(1.12) saturate(1.16) brightness(1.02)'
+          : 'none';
+      }
+    }
+
+    function injectEarthControls() {
+      const mapEl = document.getElementById('javaMap');
+      if (!mapEl || !mapEl.parentElement) return;
+      if (document.getElementById('googleEarthProBar')) return;
+
+      const bar = document.createElement('div');
+      bar.id = 'googleEarthProBar';
+      bar.className =
+        'mt-2.5 p-3 rounded-xl bg-slate-950/90 border border-slate-800 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-xs';
+
+      bar.innerHTML = `
+        <div class="flex flex-wrap items-center gap-3">
+          <div class="flex items-center gap-2">
+            <span class="text-slate-400 font-medium">Opasitas Citra:</span>
+            <input
+              id="satOpacitySlider"
+              type="range"
+              min="30"
+              max="100"
+              step="5"
+              value="100"
+              class="w-24 accent-sky-400 cursor-pointer"
+              aria-label="Atur opasitas citra satelit"
+            />
+            <span id="satOpacityLabel" class="mono text-sky-300 w-9">100%</span>
+          </div>
+          <label class="inline-flex items-center gap-1.5 text-slate-300 cursor-pointer select-none">
+            <input id="satContrastToggle" type="checkbox" checked class="accent-sky-400 rounded cursor-pointer" />
+            <span>Tajamkan Garis Pantai &amp; Tambak</span>
+          </label>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            id="btnZoomCoastDetail"
+            class="px-2.5 py-1.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/35 font-medium transition cursor-pointer"
+            title="Perbesar citra satelit level detail pesisir/tambak"
+          >
+            Zoom Detail Tambak/Pantai (14x)
+          </button>
+          <a
+            id="btnOpenGoogleEarth"
+            href="https://earth.google.com/web/@-6.892,110.525,1500a,3500d,35y,0h,0t,0r"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="px-2.5 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/35 font-medium transition inline-flex items-center gap-1"
+            title="Buka koordinat lokasi terpilih di Google Earth Web / Pro"
+          >
+            <span>Buka di Google Earth ↗</span>
+          </a>
+        </div>
+      `;
+
+      mapEl.insertAdjacentElement('afterend', bar);
+
+      const opacitySlider = document.getElementById('satOpacitySlider');
+      const opacityLabel = document.getElementById('satOpacityLabel');
+      const contrastToggle = document.getElementById('satContrastToggle');
+      const zoomCoastBtn = document.getElementById('btnZoomCoastDetail');
+
+      opacitySlider.addEventListener('input', () => {
+        opacityLabel.textContent = `${opacitySlider.value}%`;
+        applySatelliteEnhancements();
+      });
+
+      contrastToggle.addEventListener('change', () => {
+        applySatelliteEnhancements();
+      });
+
+      zoomCoastBtn.addEventListener('click', () => {
+        const site = COASTAL_SITES.find((s) => s.id === state.selectedSiteId);
+        if (site && map) {
+          map.flyTo(site.coords, 14, { duration: 0.8 });
+          const layerObj = siteLayers.get(site.id);
+          if (layerObj && layerObj.marker) {
+            layerObj.marker.openPopup();
+          }
+        }
+      });
+
+      updateGoogleEarthLink();
+    }
+
+    function updateGoogleEarthLink() {
+      const linkEl = document.getElementById('btnOpenGoogleEarth');
+      if (!linkEl) return;
+      const site = COASTAL_SITES.find((s) => s.id === state.selectedSiteId) || COASTAL_SITES[0];
+      const [lat, lng] = site.coords;
+      // Format kamera Google Earth Web (@lat,lng,altitude_m,range_d,tilt_y,heading_h,roll_t,mode_r)
+      linkEl.href = `https://earth.google.com/web/@${lat.toFixed(6)},${lng.toFixed(6)},1200a,3200d,35y,0h,0t,0r`;
+      linkEl.textContent = `Google Earth: ${site.name.split(',')[0]} ↗`;
     }
 
     function renderMapMarkers() {
@@ -891,6 +1054,7 @@
       document.getElementById('detailTitle').textContent = site.name;
       document.getElementById('detailCoords').textContent =
         `${Math.abs(site.coords[0]).toFixed(4)}° LS, ${site.coords[1].toFixed(4)}° BT`;
+      updateGoogleEarthLink();
 
       PERIODS.forEach((yr) => {
         const p = site.periods[yr];
@@ -1098,6 +1262,7 @@
       initMap();
       bindEvents();
       syncAllUI(false);
+      applySatelliteEnhancements();
     });
   </script>
 </body>
